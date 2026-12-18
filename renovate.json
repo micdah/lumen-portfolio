@@ -1,78 +1,78 @@
 {
-	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Keeps every pinned version current (ADR 0006).",
-	"extends": [
-		"config:recommended",
-		":pinAllExceptPeerDependencies",
-		"helpers:pinGitHubActionDigests"
-	],
-	"rangeStrategy": "pin",
-	"automerge": false,
-	"schedule": ["before 6am on monday"],
-	"lockFileMaintenance": {
-		"enabled": true,
-		"schedule": ["before 6am on monday"]
-	},
-	"vulnerabilityAlerts": {
-		"schedule": ["at any time"]
-	},
-	"osvVulnerabilityAlerts": true,
-	"packageRules": [
-		{
-			"description": "Batch non-major updates into one pull request.",
-			"matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
-			"groupName": "non-major dependencies"
-		},
-		{
-			"description": "The minimum PHP only takes updates within its release line (ADR 0001).",
-			"matchDepNames": ["php"],
-			"matchCurrentValue": "/^8\\.1\\./",
-			"allowedVersions": "/^8\\.1\\./"
-		},
-		{
-			"description": "The minimum WordPress only takes updates within its release line (ADR 0001).",
-			"matchDepNames": ["WordPress/WordPress"],
-			"matchCurrentValue": "/^7\\.1(\\.|$)/",
-			"allowedVersions": "/^7\\.1(\\.\\d+)?$/"
-		},
-		{
-			"matchDepNames": ["WordPress/WordPress"],
-			"versioning": "loose"
-		},
-		{
-			"matchDepNames": ["wp-cli/wp-cli"],
-			"extractVersion": "^v(?<version>.+)$"
-		}
-	],
-	"customManagers": [
-		{
-			"description": "Versions marked with a '# renovate:' comment in the stack and the workflows.",
-			"customType": "regex",
-			"managerFilePatterns": [
-				"/^test/stack/versions\\.env$/",
-				"/^\\.github/workflows/.+\\.ya?ml$/"
-			],
-			"matchStrings": [
-				"# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+(?:=|:\\s*)\"?(?:[a-z0-9./-]+:)?(?<currentValue>[^\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"?"
-			]
-		},
-		{
-			"description": "readme.txt's 'Tested up to' follows the latest WordPress release, which Plugin Check requires.",
-			"customType": "regex",
-			"managerFilePatterns": ["/^readme\\.txt$/"],
-			"matchStrings": ["Tested up to:\\s*(?<currentValue>\\d+\\.\\d+)"],
-			"datasourceTemplate": "github-tags",
-			"depNameTemplate": "WordPress/WordPress",
-			"versioningTemplate": "loose",
-			"extractVersionTemplate": "^(?<version>\\d+\\.\\d+)"
-		}
-	],
-	"customDatasources": {
-		"wordpress-plugin": {
-			"defaultRegistryUrlTemplate": "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug={{packageName}}",
-			"transformTemplates": [
-				"{ \"releases\": [{ \"version\": version }], \"homepage\": homepage }"
-			]
-		}
-	}
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Keeps every pinned version current (ADR 0006).",
+  "extends": [
+    "config:recommended",
+    ":pinAllExceptPeerDependencies",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "rangeStrategy": "pin",
+  "automerge": false,
+  "schedule": ["before 6am on monday"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"]
+  },
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "Batch non-major updates into one pull request.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "non-major dependencies"
+    },
+    {
+      "description": "The minimum PHP only takes updates within its release line (ADR 0001).",
+      "matchDepNames": ["php"],
+      "matchCurrentValue": "/^8\\.1\\./",
+      "allowedVersions": "/^8\\.1\\./"
+    },
+    {
+      "description": "The minimum WordPress only takes updates within its release line (ADR 0001).",
+      "matchDepNames": ["WordPress/WordPress"],
+      "matchCurrentValue": "/^7\\.1(\\.|$)/",
+      "allowedVersions": "/^7\\.1(\\.\\d+)?$/"
+    },
+    {
+      "matchDepNames": ["WordPress/WordPress"],
+      "versioning": "loose"
+    },
+    {
+      "matchDepNames": ["wp-cli/wp-cli"],
+      "extractVersion": "^v(?<version>.+)$"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Versions marked with a '# renovate:' comment in the stack and the workflows.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^test/stack/versions\\.env$/",
+        "/^\\.github/workflows/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+(?:=|:\\s*)\"?(?:[a-z0-9./-]+:)?(?<currentValue>[^\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"?"
+      ]
+    },
+    {
+      "description": "readme.txt's 'Tested up to' follows the latest WordPress release, which Plugin Check requires.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^readme\\.txt$/"],
+      "matchStrings": ["Tested up to:\\s*(?<currentValue>\\d+\\.\\d+)"],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "WordPress/WordPress",
+      "versioningTemplate": "loose",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+)"
+    }
+  ],
+  "customDatasources": {
+    "wordpress-plugin": {
+      "defaultRegistryUrlTemplate": "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug={{packageName}}",
+      "transformTemplates": [
+        "{ \"releases\": [{ \"version\": version }], \"homepage\": homepage }"
+      ]
+    }
+  }
 }
