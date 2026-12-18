@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="test/phpunit-bootstrap.php"
+	cacheDirectory=".cache/phpunit"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true"
+	beStrictAboutOutputDuringTests="true">
+	<!--
+		Specs sit beside their subject as <Name>.spec.php. PHPUnit finds the
+		test class by the file name before the first dot, so the class is
+		named after its subject, in the LumenPortfolio\Specs namespace.
+	-->
+	<testsuites>
+		<testsuite name="unit">
+			<directory suffix=".spec.php">includes</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

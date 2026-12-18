@@ -1,0 +1,137 @@
+# The checks every change must pass (ADR 0006), shared by CI Test and CI Build.
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Plugin version stamped into the zip. Empty uses <major>.<minor>.0.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # PHP for the lint and test tools; the plugin's own PHP runs in the stack.
+  # renovate: datasource=docker depName=php
+  PHP_TOOLS_VERSION: "8.6"
+  # renovate: datasource=github-releases depName=composer/composer
+  COMPOSER_VERSION: "2.11.4"
+
+jobs:
+  lint-and-unit:
+    name: Lint and unit tests
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ env.PHP_TOOLS_VERSION }}
+          tools: composer:${{ env.COMPOSER_VERSION }}
+          coverage: none
+      - run: npm ci
+      - run: composer install --no-interaction --no-progress
+      - run: npm run lint
+      - run: npm test
+
+  integration:
+    name: Integration tests (${{ matrix.setup }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [min, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ env.PHP_TOOLS_VERSION }}
+          tools: composer:${{ env.COMPOSER_VERSION }}
+          coverage: none
+      - run: npm ci
+      # The site mounts the working tree with its autoloader, as it does locally.
+      - run: composer install --no-interaction --no-progress
+      - run: npx playwright install --with-deps chromium
+      - name: Snapshot key
+        id: snapshot
+        run: |
+          key="$(test/stack/stack.sh snapshot-key --setup "${SETUP}")"
+          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+        env:
+          SETUP: ${{ matrix.setup }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/lumen-portfolio/snapshots
+          key: snapshot-${{ matrix.setup }}-${{ steps.snapshot.outputs.key }}
+      - run: test/stack/stack.sh test --setup "${SETUP}"
+        env:
+          SETUP: ${{ matrix.setup }}
+      - name: Collect the site's logs
+        if: failure()
+        run: |
+          mkdir -p test-results
+          test/stack/stack.sh logs --setup "${SETUP}" -- --mode test > test-results/stack.log 2>&1 || true
+        env:
+          SETUP: ${{ matrix.setup }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: integration-${{ matrix.setup }}
+          path: test-results/
+          if-no-files-found: ignore
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ env.PHP_TOOLS_VERSION }}
+          tools: composer:${{ env.COMPOSER_VERSION }}
+          coverage: none
+      - run: npm ci
+      - name: Build zip
+        id: zip
+        run: |
+          zip_path="$(bin/build-zip.sh ${VERSION:+"${VERSION}"})"
+          echo "path=${zip_path}" >> "${GITHUB_OUTPUT}"
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Snapshot key
+        id: snapshot
+        run: |
+          key="$(test/stack/stack.sh snapshot-key --setup latest)"
+          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/lumen-portfolio/snapshots
+          key: snapshot-latest-${{ steps.snapshot.outputs.key }}
+      - run: test/stack/stack.sh plugin-check "${ZIP_PATH}"
+        env:
+          ZIP_PATH: ${{ steps.zip.outputs.path }}
+      # The checked zip is the one CI Build releases.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin-zip
+          path: ${{ steps.zip.outputs.path }}
+          if-no-files-found: error

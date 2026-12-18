@@ -8,7 +8,7 @@ Status: ✅ done · ⬜ planned
 
 | Milestone | Usable at the end | ADRs | Status |
 | --- | --- | --- | --- |
-| **Foundations** | An installable plugin without features, in the public GitHub repository. Linting, convention checks, unit and integration tests, the Docker stack, Plugin Check (with a minimal `readme.txt`), `CI Test`, `CI Build` and Renovate all run. | 0001, 0004, 0005, 0006 | ⬜ |
+| **Foundations** | An installable plugin without features, in the public GitHub repository. Linting, convention checks, unit and integration tests, the Docker stack, Plugin Check (with a minimal `readme.txt`), `CI Test`, `CI Build` and Renovate all run. | 0001, 0004, 0005, 0006 | ✅ |
 | **Grid gallery** | A Gallery block with hand-picked media in a grid, with gap and column settings and a live editor preview. Rendered on the server, with native lazy loading and `srcset`; a click opens the full image. The block stores only the settings someone sets. Then submitted to wordpress.org to reserve the slug. | 0001; new: rendering and front-end scripts | ⬜ |
 | **Templates** | Gallery templates in the admin with a live preview, a default template on a new Settings screen, linked blocks, override dots and reset, a where-used list with refused delete, and the missing-template fallback. | 0002 | ⬜ |
 | **FileBird folders** | Folders as a gallery source, with the folder picker, subfolders, live contents (newest first until sorting arrives), FileBird's status in Settings, and the FileBird-missing state. | 0003 | ⬜ |

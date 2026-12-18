@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<ruleset name="Lumen Portfolio">
+	<description>WordPress Coding Standards for Lumen Portfolio.</description>
+
+	<file>lumen-portfolio.php</file>
+	<file>includes</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="7.1"/>
+
+	<rule ref="WordPress">
+		<!-- Classes are autoloaded with PSR-4, so file names follow class names. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="lumen-portfolio"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="LumenPortfolio"/>
+				<element value="lumen_portfolio"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+		Unit tests (ADR 0005) hold PHPUnit test classes, which use PHPUnit's
+		camelCase method names and need no doc comments or ABSPATH guard.
+	-->
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<exclude-pattern>*.spec.php</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting">
+		<exclude-pattern>*.spec.php</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment">
+		<exclude-pattern>*.spec.php</exclude-pattern>
+	</rule>
+</ruleset>

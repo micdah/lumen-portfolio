@@ -1,0 +1,33 @@
+{
+	"name": "lumen-portfolio",
+	"version": "0.1.0",
+	"private": true,
+	"description": "WordPress plugin for photography portfolios: Gallery and Posts blocks driven by shared templates.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"scripts": {
+		"lint": "npm run lint:biome && npm run lint:types && npm run lint:php && npm run lint:conventions",
+		"lint:biome": "biome check",
+		"lint:types": "tsc --noEmit",
+		"lint:php": "composer lint",
+		"lint:conventions": "node test/conventions/run.ts",
+		"format": "biome check --write && composer format",
+		"test": "vitest run && composer test",
+		"test:integration": "test/stack/stack.sh test --setup latest",
+		"build": "wp-scripts build",
+		"zip": "bin/build-zip.sh"
+	},
+	"devDependencies": {
+		"@babel/parser": "8.1.8",
+		"@babel/types": "8.1.8",
+		"@biomejs/biome": "2.6.11",
+		"@playwright/test": "1.66.1",
+		"@types/node": "26.6.12",
+		"@wordpress/scripts": "38.0.1",
+		"typescript": "7.1.2",
+		"vitest": "5.1.2"
+	}
+}
