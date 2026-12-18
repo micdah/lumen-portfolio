@@ -1,0 +1,29 @@
+# The required gate for pull requests to master (ADR 0006).
+name: CI Test
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  # The single required status check, so the branch rule needn't list every job.
+  ci-test:
+    name: CI Test
+    needs: [checks]
+    if: always()
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Require every check to pass
+        run: test "${RESULT}" = "success"
+        env:
+          RESULT: ${{ needs.checks.result }}

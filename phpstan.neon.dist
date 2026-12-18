@@ -1,0 +1,10 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: max
+	# Production code must run on the minimum PHP (ADR 0001).
+	phpVersion: 80100
+	paths:
+		- lumen-portfolio.php
+		- includes

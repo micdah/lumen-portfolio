@@ -21,7 +21,7 @@ Every change should pass the same checks before it reaches `master`, and every m
 
 **Pinned versions and updates**
 
-- **Every dependency is pinned exactly:** npm and Composer packages, Docker images, FileBird, and GitHub Actions (by a release's commit SHA).
+- **Every dependency is pinned exactly where its source allows it:** npm and Composer packages, Docker images, FileBird, and GitHub Actions (by a release's commit SHA). Where a source can't be pinned exactly, it is pinned to the narrowest line it offers.
 - **Renovate keeps every pin current.** Its pull requests go through the same required checks, and **there is no automerge.** Updates are batched on a schedule, and security updates don't wait for it.
 - **The minimum WordPress and PHP versions** (ADR 0001) only take updates within their release line, so a dependency update never raises a minimum.
 
@@ -37,3 +37,4 @@ Every change should pass the same checks before it reaches `master`, and every m
 - Each merged Renovate pull request publishes a new GitHub release, but not a directory release.
 - FileBird isn't a package Renovate knows, so its pin needs a custom lookup against wordpress.org.
 - A WordPress, FileBird or PHP update rebuilds the test snapshot automatically (ADR 0005), so it needs no manual step.
+- Some inputs float within their line, so a build can change without a commit: operating-system packages in the test image (their repositories keep only the newest version), the patch release of PHP for the CI tools, and the CI runner image.
