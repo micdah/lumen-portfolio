@@ -44,3 +44,4 @@ A code or doc change that contradicts an ADR either changes course or comes with
 | 0004 | [Project layout and tooling](0004-project-layout-and-tooling.md)                    |
 | 0005 | [Testing strategy](0005-testing-strategy.md)                                        |
 | 0006 | [CI, releases and dependency updates](0006-ci-releases-and-dependencies.md)         |
+| 0007 | [Rendering and front-end scripts](0007-rendering-and-front-end-scripts.md)          |

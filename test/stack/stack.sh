@@ -222,7 +222,18 @@ command_dev() {
 	echo "Development site: http://$(lan_address):${STACK_PORT}/ (admin / password)"
 }
 
+# The site loads the blocks from build/, so the tests always run against
+# the current source.
+build_assets() {
+	local output
+	if ! output="$(cd "${root_dir}" && npm run build 2>&1)"; then
+		echo "${output}"
+		fail "the build failed"
+	fi
+}
+
 command_test() {
+	build_assets
 	select_mode test
 	start_stack
 	restore_snapshot

@@ -25,10 +25,12 @@ How Lumen Portfolio looks and behaves for site editors and visitors. The feature
   - The template panel counts the overrides and can reset them all.
 - **Source panel:** FileBird folders or media. Folders are chosen from a tree with checkboxes and an option to include subfolders, and they show as removable chips with their image counts. Without FileBird, only media is offered.
 - **Responsive values:** settings are set for desktop. Tablet and phone derive smaller values from them (fewer columns, lower rows, smaller gaps) until someone sets values for that device with the device switcher.
-- **Block toolbar:** shows the template in use and opens the folder picker.
+- **Block toolbar:** shows the template in use, opens the folder picker, and offers Wide and Full width alignment, which give a gallery more room than the theme's content column.
 
 ## On the site
 
+- **Grid:** square tiles, with each image centre-cropped to fill its tile. Columns drop on narrow screens, so tiles stay large enough to see.
+- **Without the lightbox,** a tile links to the full-size image.
 - **Loading:** placeholders take each image's real shape, so the layout doesn't jump when images arrive.
 - **Hover:** by default the image zooms slightly and its details fade in. Keyboard focus shows the same effect as hover.
 - **Pagination:** Load more is the default and shows how many of the images are visible. A failed load replaces the loader with a retry button.
@@ -54,6 +56,7 @@ How Lumen Portfolio looks and behaves for site editors and visitors. The feature
 | --- | --- | --- |
 | New block | A choice of media, or folders when FileBird is active, and the template in use | Nothing |
 | FileBird inactive | A warning naming the kept folders | Nothing |
+| Deleted image | A warning counting the images no longer in the media library, offering to remove them from the gallery | The gallery without them |
 | Missing template | A warning offering to choose a template or keep the block without one | The gallery with its own settings over the plugin defaults |
 | Empty folder | A message to add images to the folder | Nothing |
 | No matching posts | A message that no posts match the filters | Nothing |

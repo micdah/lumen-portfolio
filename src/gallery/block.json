@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "lumen-portfolio/gallery",
+  "title": "Lumen Gallery",
+  "category": "media",
+  "description": "Photos from the media library, shown as a grid.",
+  "keywords": ["gallery", "photos", "portfolio", "grid"],
+  "textdomain": "lumen-portfolio",
+  "attributes": {
+    "media": {
+      "type": "array",
+      "items": { "type": "integer" }
+    },
+    "columns": {
+      "type": "integer"
+    },
+    "gap": {
+      "type": "integer"
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}
