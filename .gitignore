@@ -1,0 +1,8 @@
+# Claude Code local state (worktrees, session data)
+.claude/*
+!.claude/skills/
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
