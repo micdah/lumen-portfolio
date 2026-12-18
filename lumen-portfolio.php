@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Lumen Portfolio
  * Plugin URI:        https://github.com/micdah/lumen-portfolio
- * Description:       Photography portfolio galleries that take their look from shared templates and their images from FileBird folders or hand-picked media.
- * Version:           0.1.0
+ * Description:       Photography portfolio galleries for the block editor: hand-picked photos in a clean, responsive grid.
+ * Version:           0.2.0
  * Requires at least: 7.1
  * Requires PHP:      8.1
  * Author:            Michael Dahl

@@ -30,6 +30,8 @@ npx playwright install chromium
 
 The development site mounts this working tree as the plugin, keeps its database between runs, and logs in as `admin` / `password`. It listens on all interfaces, so it can be opened from other devices on the LAN; the script prints the address. The test site is a separate copy of the stack: it restores a database snapshot before every run, so tests never touch the development site's content. Each checkout gets its own sites, so worktrees can run tests at the same time.
 
+The site loads the blocks from `build/`. Run `npm run build` after a change, or keep `npm run start` running to rebuild on every change. The integration tests build before they run.
+
 Snapshots are built by the script and cached in `~/.cache/lumen-portfolio/snapshots/`, shared by every clone and worktree on the machine. Each file name carries a hash of everything that shapes the snapshot, so a version bump builds a new one automatically. Old snapshots can be deleted at any time.
 
 ## Releases

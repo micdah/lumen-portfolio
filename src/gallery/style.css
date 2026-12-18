@@ -1,0 +1,54 @@
+/*
+ * Shared by the site and the editor preview, so both lay out alike (ADR 0007).
+ * The columns and gap come inline from the resolved settings.
+ */
+.wp-block-lumen-portfolio-gallery {
+  /* Columns drop below this tile width. Matches Sizes::MIN_TILE_PX. */
+  --lumen-portfolio-min-tile: 140px;
+}
+
+.wp-block-lumen-portfolio-gallery__grid {
+  /* The width a tile takes at the chosen column count. */
+  --lumen-portfolio-tile: calc(
+    (100% - (var(--lumen-portfolio-columns) - 1) * var(--lumen-portfolio-gap)) /
+    var(--lumen-portfolio-columns)
+  );
+  display: grid;
+  gap: var(--lumen-portfolio-gap);
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        max(var(--lumen-portfolio-min-tile), var(--lumen-portfolio-tile)),
+        1fr
+      )
+    );
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wp-block-lumen-portfolio-gallery__item {
+  aspect-ratio: 1;
+  margin: 0;
+  /* Shows until a lazy image arrives, in a tint of the theme's text colour. */
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.wp-block-lumen-portfolio-gallery__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wp-block-lumen-portfolio-gallery__link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.wp-block-lumen-portfolio-gallery__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
