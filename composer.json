@@ -28,7 +28,7 @@
     "wp-coding-standards/wpcs": "3.4.1"
   },
   "scripts": {
-    "lint": ["phpcs", "phpstan analyse --no-progress"],
+    "lint": ["phpcs", "phpstan analyse --no-progress --memory-limit=1G"],
     "format": "phpcbf || [ $? -eq 1 ]",
     "test": "phpunit"
   }

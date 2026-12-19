@@ -24,6 +24,7 @@ Every change should pass the same checks before it reaches `master`, and every m
 - **Every dependency is pinned exactly where its source allows it:** npm and Composer packages, Docker images, FileBird, and GitHub Actions (by a release's commit SHA). Where a source can't be pinned exactly, it is pinned to the narrowest line it offers.
 - **Renovate keeps every pin current.** Its pull requests go through the same required checks, and **there is no automerge.** Updates are batched on a schedule, and security updates don't wait for it.
 - **The minimum WordPress and PHP versions** (ADR 0001) only take updates within their release line, so a dependency update never raises a minimum.
+- **MariaDB follows its long-term support releases,** as most hosts do. Renovate keeps it on the latest patch of the current long-term line, and a new long-term line is adopted by hand.
 
 ## Alternatives considered
 

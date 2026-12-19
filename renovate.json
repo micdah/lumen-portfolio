@@ -36,6 +36,11 @@
       "allowedVersions": "/^7\\.1(\\.\\d+)?$/"
     },
     {
+      "description": "MariaDB stays on its long-term support line (ADR 0006). A new long-term line is adopted by hand.",
+      "matchDepNames": ["mariadb"],
+      "allowedVersions": "/^12\\.3\\./"
+    },
+    {
       "matchDepNames": ["WordPress/WordPress"],
       "versioning": "loose"
     },
