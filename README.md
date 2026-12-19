@@ -32,7 +32,7 @@ The development site mounts this working tree as the plugin, keeps its database 
 
 The site loads the blocks from `build/`. Run `npm run build` after a change, or keep `npm run start` running to rebuild on every change. The integration tests build before they run.
 
-Snapshots are built by the script and cached in `~/.cache/lumen-portfolio/snapshots/`, shared by every clone and worktree on the machine. Each file name carries a hash of everything that shapes the snapshot, so a version bump builds a new one automatically. Old snapshots can be deleted at any time.
+Snapshots are built by the script and cached in `~/.cache/lumen-portfolio/snapshots/`, shared by every clone and worktree on the machine. Each file name carries a hash of everything that shapes the snapshot, so a version bump builds a new one automatically. Old snapshots can be deleted at any time. The stack's Docker image is tagged with the same hash and built only when no image with that tag exists; CI caches it under that name. Remove an image with `docker image rm` to rebuild it, for example to pick up newer operating-system packages.
 
 ## Releases
 

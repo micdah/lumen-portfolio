@@ -20,9 +20,12 @@ env:
   COMPOSER_VERSION: "2.11.4"
 
 jobs:
+  # Each job takes a few minutes. The limits stop a stuck or runaway job,
+  # well before GitHub's six hours.
   lint-and-unit:
     name: Lint and unit tests
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +47,7 @@ jobs:
   integration:
     name: Integration tests (${{ matrix.setup }})
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -64,21 +68,55 @@ jobs:
       - run: npm ci
       # The site mounts the working tree with its autoloader, as it does locally.
       - run: composer install --no-interaction --no-progress
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "${GITHUB_OUTPUT}"
+      # The browser download is cached; its system packages are installed each run.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: npx playwright install --with-deps chromium
-      - name: Snapshot key
-        id: snapshot
+      - name: Stack keys
+        id: stack
         run: |
-          key="$(test/stack/stack.sh snapshot-key --setup "${SETUP}")"
-          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+          echo "snapshot=$(test/stack/stack.sh snapshot-key --setup "${SETUP}")" >> "${GITHUB_OUTPUT}"
+          echo "image=$(test/stack/stack.sh image --setup "${SETUP}")" >> "${GITHUB_OUTPUT}"
         env:
           SETUP: ${{ matrix.setup }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/lumen-portfolio/snapshots
-          key: snapshot-${{ matrix.setup }}-${{ steps.snapshot.outputs.key }}
+          key: snapshot-${{ matrix.setup }}-${{ steps.stack.outputs.snapshot }}
+      # Building the image takes most of a run, so a built one is cached under
+      # its own name, which carries the snapshot key.
+      - name: Restore the stack image
+        id: image-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/lumen-portfolio/image.tar
+          key: image-${{ steps.stack.outputs.image }}
+      - name: Load the stack image
+        if: steps.image-cache.outputs.cache-hit == 'true'
+        run: docker load --quiet --input ~/.cache/lumen-portfolio/image.tar
       - run: test/stack/stack.sh test --setup "${SETUP}"
         env:
           SETUP: ${{ matrix.setup }}
+      - name: Export the stack image
+        id: image-export
+        if: ${{ !cancelled() && steps.image-cache.outputs.cache-hit != 'true' }}
+        run: |
+          if docker image inspect "${IMAGE}" > /dev/null 2>&1; then
+            docker save --output ~/.cache/lumen-portfolio/image.tar "${IMAGE}"
+            echo "saved=true" >> "${GITHUB_OUTPUT}"
+          fi
+        env:
+          IMAGE: ${{ steps.stack.outputs.image }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() && steps.image-export.outputs.saved == 'true' }}
+        with:
+          path: ~/.cache/lumen-portfolio/image.tar
+          key: image-${{ steps.stack.outputs.image }}
       - name: Collect the site's logs
         if: failure()
         run: |
@@ -96,6 +134,7 @@ jobs:
   plugin-check:
     name: Plugin Check
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,15 +156,25 @@ jobs:
           echo "path=${zip_path}" >> "${GITHUB_OUTPUT}"
         env:
           VERSION: ${{ inputs.version }}
-      - name: Snapshot key
-        id: snapshot
+      - name: Stack keys
+        id: stack
         run: |
-          key="$(test/stack/stack.sh snapshot-key --setup latest)"
-          echo "key=${key}" >> "${GITHUB_OUTPUT}"
+          echo "snapshot=$(test/stack/stack.sh snapshot-key --setup latest)" >> "${GITHUB_OUTPUT}"
+          echo "image=$(test/stack/stack.sh image --setup latest)" >> "${GITHUB_OUTPUT}"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/lumen-portfolio/snapshots
-          key: snapshot-latest-${{ steps.snapshot.outputs.key }}
+          key: snapshot-latest-${{ steps.stack.outputs.snapshot }}
+      # Shares the cached image with the latest integration tests.
+      - name: Restore the stack image
+        id: image-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/lumen-portfolio/image.tar
+          key: image-${{ steps.stack.outputs.image }}
+      - name: Load the stack image
+        if: steps.image-cache.outputs.cache-hit == 'true'
+        run: docker load --quiet --input ~/.cache/lumen-portfolio/image.tar
       - run: test/stack/stack.sh plugin-check "${ZIP_PATH}"
         env:
           ZIP_PATH: ${{ steps.zip.outputs.path }}

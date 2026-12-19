@@ -9,6 +9,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // A flaky test is a bug to fix, never something to retry (ADR 0005).
   retries: 0,
+  // Names every test file that takes longer than this, locally and as CI
+  // annotations, so a slow test is noticed before the suite is.
+  reportSlowTests: { max: 0, threshold: 30_000 },
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL,

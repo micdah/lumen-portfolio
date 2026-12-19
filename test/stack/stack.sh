@@ -35,6 +35,7 @@ Commands:
   logs                Print the development site's logs (--mode test for
                       the test site).
   snapshot-key        Print the snapshot key (CI uses it as its cache key).
+  image               Print the stack image's name (CI caches the image).
   down                Stop this checkout's development and test sites.
 
 --setup defaults to latest: the newest WordPress on the newest PHP. min is
@@ -133,12 +134,26 @@ compose() {
 }
 
 # Waits on the health checks, never on time (ADR 0005).
+stack_image() {
+	echo "lumen-portfolio-stack:${STACK_IMAGE_TAG}"
+}
+
+# The image tag carries the snapshot key, so an image with that tag is
+# already current. CI loads it from its cache instead of building it.
+ensure_image() {
+	if docker image inspect "$(stack_image)" >/dev/null 2>&1; then
+		return
+	fi
+	compose build --quiet wordpress
+}
+
 start_stack() {
+	ensure_image
 	compose up \
 		--detach \
 		--wait \
 		--quiet-pull \
-		--quiet-build
+		--no-build
 }
 
 published_port() {
@@ -351,6 +366,7 @@ main() {
 		wp) command_wp "$@" ;;
 		logs) command_logs "$@" ;;
 		snapshot-key) echo "${STACK_KEY}" ;;
+		image) stack_image ;;
 		down) command_down ;;
 		help | --help | -h) usage ;;
 		*)
