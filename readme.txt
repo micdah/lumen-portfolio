@@ -30,6 +30,10 @@ Lumen Portfolio adds a Lumen Gallery block for photography portfolios. Pick phot
 
 Lumen Portfolio is in active development. Shared templates, FileBird folders as a gallery source, justified and masonry layouts, and a full-screen lightbox are planned.
 
+= Source code =
+
+The plugin's JavaScript and stylesheets in `build/` are compiled from the TypeScript and CSS in `src/`. The full source and its build tools are public at [github.com/micdah/lumen-portfolio](https://github.com/micdah/lumen-portfolio). To build them, run `npm ci` and then `npm run build`.
+
 == Installation ==
 
 1. Install the plugin from the Plugins screen, or upload the zip under Plugins → Add New Plugin → Upload Plugin.
