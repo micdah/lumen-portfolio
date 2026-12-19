@@ -20,7 +20,7 @@ npx playwright install chromium
 
 ### Checks and tests
 
-`npm run lint` runs every linter, type check and convention check, as CI does, and `npm run format` applies the formatters. `npm test` runs the unit tests without Docker. The scripts in `package.json` list the rest.
+`npm run lint` runs every linter, type check and convention check, as CI does, and `npm run format` applies the formatters. `npm test` runs the unit tests without Docker. The scripts in `package.json` list the rest. Every test run also writes JUnit reports to `reports/junit/`, from which CI shows a summary of all suites on each run's page.
 
 ### The Docker stack
 

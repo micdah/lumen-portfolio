@@ -16,4 +16,5 @@ dist/
 # Tool caches and test output
 .cache/
 test-results/
+reports/
 playwright-report/

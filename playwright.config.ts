@@ -12,7 +12,12 @@ export default defineConfig({
   // Names every test file that takes longer than this, locally and as CI
   // annotations, so a slow test is noticed before the suite is.
   reportSlowTests: { max: 0, threshold: 30_000 },
-  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  // CI's test summary reads the JUnit reports (test/summary/).
+  reporter: [
+    ...(process.env.CI ? [['github'] as const] : []),
+    ['list'],
+    ['junit', { outputFile: 'reports/junit/playwright.xml' }],
+  ],
   use: {
     baseURL,
     trace: 'off',

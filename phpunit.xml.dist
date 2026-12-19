@@ -17,4 +17,8 @@
 			<directory suffix=".spec.php">includes</directory>
 		</testsuite>
 	</testsuites>
+	<!-- CI's test summary reads the JUnit reports (test/summary/). -->
+	<logging>
+		<junit outputFile="reports/junit/phpunit.xml"/>
+	</logging>
 </phpunit>
