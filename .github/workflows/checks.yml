@@ -43,6 +43,14 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: npm run lint
       - run: npm test
+      # The test summary job reads these, failed tests included.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: junit-unit
+          path: reports/junit/
+          if-no-files-found: ignore
+          retention-days: 7
 
   integration:
     name: Integration tests (${{ matrix.setup }})
@@ -102,6 +110,13 @@ jobs:
       - run: test/stack/stack.sh test --setup "${SETUP}"
         env:
           SETUP: ${{ matrix.setup }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: junit-integration-${{ matrix.setup }}
+          path: reports/junit/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Export the stack image
         id: image-export
         if: ${{ !cancelled() && steps.image-cache.outputs.cache-hit != 'true' }}
@@ -184,3 +199,31 @@ jobs:
           name: plugin-zip
           path: ${{ steps.zip.outputs.path }}
           if-no-files-found: error
+
+  # One summary of every suite on the run's page, written even when tests fail.
+  summary:
+    name: Test summary
+    needs: [lint-and-unit, integration]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: junit-*
+          path: reports
+      # The summary script uses only Node's own modules, so it needs no npm ci.
+      - name: Write the test summary
+        run: |
+          node test/summary/run.ts \
+            "Unit tests (Vitest)=reports/junit-unit/vitest.xml" \
+            "Unit tests (PHPUnit)=reports/junit-unit/phpunit.xml" \
+            "Integration tests, min (Playwright)=reports/junit-integration-min/playwright.xml" \
+            "Integration tests, latest (Playwright)=reports/junit-integration-latest/playwright.xml" \
+            >> "${GITHUB_STEP_SUMMARY}"
