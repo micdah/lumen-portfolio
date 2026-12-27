@@ -16,19 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * description. They have no screens or routes of their own; the plugin's
  * admin and REST routes manage them.
  */
-final class PostType {
+final class TemplatePostType {
 
 	public const NAME = 'lumen_portfolio_tpl';
 
 	public const META_KEY      = '_lumen_portfolio_key';
 	public const META_BLOCK    = '_lumen_portfolio_block';
 	public const META_SETTINGS = '_lumen_portfolio_settings';
-
-	/** Block types that have templates. */
-	public const BLOCKS = array( 'gallery' );
-
-	/** The capability that manages templates and the default template. */
-	public const MANAGE = 'edit_theme_options';
 
 	/**
 	 * Registers the post type.
@@ -49,17 +43,17 @@ final class PostType {
 				'capability_type' => 'post',
 				'map_meta_cap'    => true,
 				'capabilities'    => array(
-					'create_posts'           => self::MANAGE,
-					'edit_posts'             => self::MANAGE,
-					'edit_others_posts'      => self::MANAGE,
-					'edit_published_posts'   => self::MANAGE,
-					'edit_private_posts'     => self::MANAGE,
-					'publish_posts'          => self::MANAGE,
-					'delete_posts'           => self::MANAGE,
-					'delete_others_posts'    => self::MANAGE,
-					'delete_published_posts' => self::MANAGE,
-					'delete_private_posts'   => self::MANAGE,
-					'read_private_posts'     => self::MANAGE,
+					'create_posts'           => Template::MANAGE_CAPABILITY,
+					'edit_posts'             => Template::MANAGE_CAPABILITY,
+					'edit_others_posts'      => Template::MANAGE_CAPABILITY,
+					'edit_published_posts'   => Template::MANAGE_CAPABILITY,
+					'edit_private_posts'     => Template::MANAGE_CAPABILITY,
+					'publish_posts'          => Template::MANAGE_CAPABILITY,
+					'delete_posts'           => Template::MANAGE_CAPABILITY,
+					'delete_others_posts'    => Template::MANAGE_CAPABILITY,
+					'delete_published_posts' => Template::MANAGE_CAPABILITY,
+					'delete_private_posts'   => Template::MANAGE_CAPABILITY,
+					'read_private_posts'     => Template::MANAGE_CAPABILITY,
 				),
 			)
 		);

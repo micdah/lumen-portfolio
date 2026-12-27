@@ -7,10 +7,10 @@
 
 namespace LumenPortfolio\Rest;
 
-use LumenPortfolio\Templates\Defaults;
-use LumenPortfolio\Templates\Key;
-use LumenPortfolio\Templates\PostType;
-use LumenPortfolio\Templates\Repository;
+use LumenPortfolio\Templates\DefaultTemplates;
+use LumenPortfolio\Templates\Template;
+use LumenPortfolio\Templates\TemplateKey;
+use LumenPortfolio\Templates\TemplateRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,12 +24,12 @@ final class SettingsRoutes {
 	/**
 	 * Uses the templates and the defaults.
 	 *
-	 * @param Repository $templates Templates.
-	 * @param Defaults   $defaults  Default templates.
+	 * @param TemplateRepository $templates Templates.
+	 * @param DefaultTemplates   $defaults  Default templates.
 	 */
 	public function __construct(
-		private readonly Repository $templates,
-		private readonly Defaults $defaults,
+		private readonly TemplateRepository $templates,
+		private readonly DefaultTemplates $defaults,
 	) {}
 
 	/**
@@ -64,7 +64,7 @@ final class SettingsRoutes {
 	 * Whether the user may change the settings.
 	 */
 	public function can_manage(): bool {
-		return current_user_can( PostType::MANAGE );
+		return current_user_can( Template::MANAGE_CAPABILITY );
 	}
 
 	/**
@@ -84,7 +84,7 @@ final class SettingsRoutes {
 	public function update( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$submitted = $request['defaultTemplates'];
 		$changes   = array();
-		foreach ( PostType::BLOCKS as $block ) {
+		foreach ( Template::BLOCKS as $block ) {
 			if ( ! is_array( $submitted ) || ! array_key_exists( $block, $submitted ) ) {
 				continue;
 			}
@@ -93,7 +93,7 @@ final class SettingsRoutes {
 				$changes[ $block ] = null;
 				continue;
 			}
-			$key      = Key::parse( $key );
+			$key      = TemplateKey::parse( $key );
 			$template = null === $key ? null : $this->templates->find( $key );
 			if ( null === $template || $template->block !== $block ) {
 				return new \WP_Error(
@@ -118,7 +118,7 @@ final class SettingsRoutes {
 	 */
 	private function settings(): array {
 		$defaults = array();
-		foreach ( PostType::BLOCKS as $block ) {
+		foreach ( Template::BLOCKS as $block ) {
 			$defaults[ $block ] = $this->defaults->get( $block );
 		}
 		return array( 'defaultTemplates' => $defaults );

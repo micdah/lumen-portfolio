@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the text first gets every character through them, whatever the user's
  * capabilities, and decoding it once gives the text as typed.
  */
-final class Text {
+final class TemplateText {
 
 	/**
 	 * Plain text as it is stored.

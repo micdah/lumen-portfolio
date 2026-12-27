@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type Place array{id: int, title: string, status: string, type: string}
  */
-final class Usage {
+final class TemplateUsage {
 
 	/** Every gallery block's saved markup contains this. */
 	private const BLOCK_MARKER = 'wp:lumen-portfolio/gallery';
@@ -55,7 +55,7 @@ final class Usage {
 				AND post_content LIKE %s AND post_content LIKE %s
 				ORDER BY post_title ASC, ID ASC",
 				$wpdb->posts,
-				PostType::NAME,
+				TemplatePostType::NAME,
 				'%' . $wpdb->esc_like( self::BLOCK_MARKER ) . '%',
 				'%' . $wpdb->esc_like( $key ) . '%'
 			),
@@ -75,7 +75,7 @@ final class Usage {
 			);
 		}
 		foreach ( self::widgets() as $number => $content ) {
-			if ( in_array( $key, Key::find_in( $content, array( $key => true ) ), true ) ) {
+			if ( in_array( $key, TemplateKey::find_in( $content, array( $key => true ) ), true ) ) {
 				$places[] = array(
 					'id'     => $number,
 					'title'  => self::widget_title( $number ),
@@ -125,7 +125,7 @@ final class Usage {
 					ORDER BY ID ASC LIMIT %d",
 					$wpdb->posts,
 					$after,
-					PostType::NAME,
+					TemplatePostType::NAME,
 					'%' . $wpdb->esc_like( self::BLOCK_MARKER ) . '%',
 					self::BATCH
 				),
@@ -137,14 +137,14 @@ final class Usage {
 			$is_full = is_array( $result ) && count( $result ) === self::BATCH;
 			foreach ( self::valid_rows( $result, array( 'ID', 'post_content' ) ) as $row ) {
 				$after = max( $after, (int) $row['ID'] );
-				foreach ( Key::find_in( $row['post_content'], $counts ) as $key ) {
+				foreach ( TemplateKey::find_in( $row['post_content'], $counts ) as $key ) {
 					++$counts[ $key ];
 				}
 			}
 		} while ( $is_full );
 
 		foreach ( self::widgets() as $content ) {
-			foreach ( Key::find_in( $content, $counts ) as $key ) {
+			foreach ( TemplateKey::find_in( $content, $counts ) as $key ) {
 				++$counts[ $key ];
 			}
 		}

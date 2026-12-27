@@ -16,19 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The guard sits on WordPress's own delete path, so it holds for every
  * caller, not only the plugin's routes.
  */
-final class DeleteGuard {
+final class TemplateDeleteGuard {
 
 	/**
 	 * Uses the templates, their usage and the defaults.
 	 *
-	 * @param Repository $templates Templates.
-	 * @param Usage      $usage     Where templates are used.
-	 * @param Defaults   $defaults  Default templates.
+	 * @param TemplateRepository $templates Templates.
+	 * @param TemplateUsage      $usage     Where templates are used.
+	 * @param DefaultTemplates   $defaults  Default templates.
 	 */
 	public function __construct(
-		private readonly Repository $templates,
-		private readonly Usage $usage,
-		private readonly Defaults $defaults,
+		private readonly TemplateRepository $templates,
+		private readonly TemplateUsage $usage,
+		private readonly DefaultTemplates $defaults,
 	) {}
 
 	/**
@@ -49,10 +49,10 @@ final class DeleteGuard {
 	 * @param \WP_Post $post  The post about to be deleted.
 	 */
 	public function refuse_if_used( mixed $check, \WP_Post $post ): mixed {
-		if ( PostType::NAME !== $post->post_type ) {
+		if ( TemplatePostType::NAME !== $post->post_type ) {
 			return $check;
 		}
-		$key = Key::parse( get_post_meta( $post->ID, PostType::META_KEY, true ) );
+		$key = TemplateKey::parse( get_post_meta( $post->ID, TemplatePostType::META_KEY, true ) );
 		if ( null !== $key && $this->usage->is_used( $key ) ) {
 			return false;
 		}
@@ -66,10 +66,10 @@ final class DeleteGuard {
 	 * @param \WP_Post $post The post being deleted.
 	 */
 	public function forget( int $id, \WP_Post $post ): void {
-		if ( PostType::NAME !== $post->post_type ) {
+		if ( TemplatePostType::NAME !== $post->post_type ) {
 			return;
 		}
-		$key = Key::parse( get_post_meta( $id, PostType::META_KEY, true ) );
+		$key = TemplateKey::parse( get_post_meta( $id, TemplatePostType::META_KEY, true ) );
 		if ( null !== $key ) {
 			$this->defaults->forget( $key );
 		}
@@ -82,7 +82,7 @@ final class DeleteGuard {
 	 * @param \WP_Post $post The deleted post.
 	 */
 	public function flush( int $id, \WP_Post $post ): void {
-		if ( PostType::NAME === $post->post_type ) {
+		if ( TemplatePostType::NAME === $post->post_type ) {
 			$this->templates->flush();
 		}
 	}

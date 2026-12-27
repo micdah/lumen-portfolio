@@ -7,12 +7,11 @@
 
 namespace LumenPortfolio\Rest;
 
-use LumenPortfolio\Templates\Defaults;
-use LumenPortfolio\Templates\PostType;
-use LumenPortfolio\Templates\Repository;
+use LumenPortfolio\Templates\DefaultTemplates;
 use LumenPortfolio\Templates\Template;
-use LumenPortfolio\Templates\Text;
-use LumenPortfolio\Templates\Usage;
+use LumenPortfolio\Templates\TemplateRepository;
+use LumenPortfolio\Templates\TemplateText;
+use LumenPortfolio\Templates\TemplateUsage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Anyone who can edit posts can read templates, to pick one in the editor;
  * only template managers can change them.
  *
- * @phpstan-import-type Place from Usage
+ * @phpstan-import-type Place from TemplateUsage
  */
 final class TemplateRoutes {
 
@@ -34,14 +33,14 @@ final class TemplateRoutes {
 	/**
 	 * Uses the templates, their usage and the defaults.
 	 *
-	 * @param Repository $templates Templates.
-	 * @param Usage      $usage     Where templates are used.
-	 * @param Defaults   $defaults  Default templates.
+	 * @param TemplateRepository $templates Templates.
+	 * @param TemplateUsage      $usage     Where templates are used.
+	 * @param DefaultTemplates   $defaults  Default templates.
 	 */
 	public function __construct(
-		private readonly Repository $templates,
-		private readonly Usage $usage,
-		private readonly Defaults $defaults,
+		private readonly TemplateRepository $templates,
+		private readonly TemplateUsage $usage,
+		private readonly DefaultTemplates $defaults,
 	) {}
 
 	/**
@@ -55,12 +54,12 @@ final class TemplateRoutes {
 				// check skips null and repeated parameters, which still reach
 				// the sanitizer, before any permission check.
 				'validate_callback' => 'rest_validate_request_arg',
-				'sanitize_callback' => static fn( mixed $text ): ?string => is_string( $text ) ? Text::line( $text ) : null,
+				'sanitize_callback' => static fn( mixed $text ): ?string => is_string( $text ) ? TemplateText::line( $text ) : null,
 			),
 			'description' => array(
 				'type'              => 'string',
 				'validate_callback' => 'rest_validate_request_arg',
-				'sanitize_callback' => static fn( mixed $text ): ?string => is_string( $text ) ? Text::lines( $text ) : null,
+				'sanitize_callback' => static fn( mixed $text ): ?string => is_string( $text ) ? TemplateText::lines( $text ) : null,
 			),
 			'settings'    => array( 'type' => 'object' ),
 		);
@@ -76,7 +75,7 @@ final class TemplateRoutes {
 					'args'                => array(
 						'block' => array(
 							'type'    => 'string',
-							'enum'    => PostType::BLOCKS,
+							'enum'    => Template::BLOCKS,
 							'default' => 'gallery',
 						),
 						'usage' => array(
@@ -92,7 +91,7 @@ final class TemplateRoutes {
 					'args'                => array(
 						'block' => array(
 							'type'    => 'string',
-							'enum'    => PostType::BLOCKS,
+							'enum'    => Template::BLOCKS,
 							'default' => 'gallery',
 						),
 					) + $fields,
@@ -145,7 +144,7 @@ final class TemplateRoutes {
 	 * Whether the user may change templates.
 	 */
 	public function can_manage(): bool {
-		return current_user_can( PostType::MANAGE );
+		return current_user_can( Template::MANAGE_CAPABILITY );
 	}
 
 	/**
@@ -256,7 +255,7 @@ final class TemplateRoutes {
 			return $template;
 		}
 
-		// DeleteGuard refuses a template in use; the refusal lists its places.
+		// TemplateDeleteGuard refuses a template in use; the refusal lists its places.
 		$was_default = $this->defaults->get( $template->block ) === $template->key;
 		if ( ! $this->templates->delete( $template ) ) {
 			$places = $this->usage->places( $template->key );
@@ -403,7 +402,7 @@ final class TemplateRoutes {
 	 */
 	private static function place( array $place ): array {
 		// WordPress refuses these screens for some themes and post types.
-		if ( Usage::WIDGET === $place['type'] ) {
+		if ( TemplateUsage::WIDGET === $place['type'] ) {
 			$edit = current_theme_supports( 'widgets' ) ? admin_url( 'widgets.php' ) : null;
 		} elseif ( 'trash' === $place['status'] ) {
 			$edit = in_array( $place['type'], get_post_types( array( 'show_ui' => true ) ), true )
@@ -415,7 +414,7 @@ final class TemplateRoutes {
 
 		return array(
 			'id'          => $place['id'],
-			'title'       => '' !== trim( $place['title'] ) ? Text::decode( $place['title'] ) : __( '(no title)', 'lumen-portfolio' ),
+			'title'       => '' !== trim( $place['title'] ) ? TemplateText::decode( $place['title'] ) : __( '(no title)', 'lumen-portfolio' ),
 			'status'      => $place['status'],
 			'statusLabel' => self::status_label( $place['status'] ),
 			'type'        => $place['type'],
@@ -463,7 +462,7 @@ final class TemplateRoutes {
 				return __( 'Site template', 'lumen-portfolio' );
 			case 'wp_template_part':
 				return __( 'Template part', 'lumen-portfolio' );
-			case Usage::WIDGET:
+			case TemplateUsage::WIDGET:
 				return __( 'Widget', 'lumen-portfolio' );
 		}
 		$object = get_post_type_object( $type );

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A template's key is a UUID that never changes, so a block's link survives
  * export and import, unlike a post id (ADR 0002).
  */
-final class Key {
+final class TemplateKey {
 
 	private const PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 

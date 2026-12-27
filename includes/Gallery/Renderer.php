@@ -7,7 +7,7 @@
 
 namespace LumenPortfolio\Gallery;
 
-use LumenPortfolio\Templates\Repository;
+use LumenPortfolio\Templates\TemplateRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,9 +24,9 @@ final class Renderer {
 	/**
 	 * Reads linked templates from the repository.
 	 *
-	 * @param Repository $templates Templates.
+	 * @param TemplateRepository $templates Templates.
 	 */
-	public function __construct( private readonly Repository $templates ) {}
+	public function __construct( private readonly TemplateRepository $templates ) {}
 
 	/**
 	 * The block's HTML, or an empty string when it has no images to show.

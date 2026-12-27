@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Templates by key. A site has few templates, so all of them load once per
  * request, and a page with many galleries reads each template once.
  */
-final class Repository {
+final class TemplateRepository {
 
 	/**
 	 * Templates by key, once loaded.
@@ -71,15 +71,15 @@ final class Repository {
 
 		$id              = wp_insert_post(
 			array(
-				'post_type'    => PostType::NAME,
+				'post_type'    => TemplatePostType::NAME,
 				'post_status'  => 'publish',
 				// WordPress unslashes post fields, so a backslash in a name would be lost.
-				'post_title'   => wp_slash( Text::encode( $name ) ),
-				'post_excerpt' => wp_slash( Text::encode( $description ) ),
+				'post_title'   => wp_slash( TemplateText::encode( $name ) ),
+				'post_excerpt' => wp_slash( TemplateText::encode( $description ) ),
 				'meta_input'   => array(
-					PostType::META_KEY      => wp_generate_uuid4(),
-					PostType::META_BLOCK    => $block,
-					PostType::META_SETTINGS => self::settings( $block, $settings ),
+					TemplatePostType::META_KEY      => wp_generate_uuid4(),
+					TemplatePostType::META_BLOCK    => $block,
+					TemplatePostType::META_SETTINGS => self::settings( $block, $settings ),
 				),
 			),
 			true
@@ -103,24 +103,24 @@ final class Repository {
 	public function update( Template $template, ?string $name, ?string $description, ?array $settings ): Template|\WP_Error {
 		// An import can bring in a second template with the same name, which
 		// must stay editable without renaming it.
-		$is_renamed = null !== $name && ! Text::is_same( $name, $template->name );
+		$is_renamed = null !== $name && ! TemplateText::is_same( $name, $template->name );
 		if ( $is_renamed && $this->is_taken( $name, $template->block ) ) {
 			return self::name_taken( $name );
 		}
 
 		$post = array( 'ID' => $template->id );
 		if ( null !== $name ) {
-			$post['post_title'] = wp_slash( Text::encode( $name ) );
+			$post['post_title'] = wp_slash( TemplateText::encode( $name ) );
 		}
 		if ( null !== $description ) {
-			$post['post_excerpt'] = wp_slash( Text::encode( $description ) );
+			$post['post_excerpt'] = wp_slash( TemplateText::encode( $description ) );
 		}
 		$result = wp_update_post( $post, true );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 		if ( null !== $settings ) {
-			update_post_meta( $template->id, PostType::META_SETTINGS, self::settings( $template->block, $settings ) );
+			update_post_meta( $template->id, TemplatePostType::META_SETTINGS, self::settings( $template->block, $settings ) );
 		}
 		$this->templates = null;
 		return $this->by_id( $template->id );
@@ -128,7 +128,7 @@ final class Repository {
 
 	/**
 	 * Deletes a template for good. Returns false when it was refused, such
-	 * as while the template is in use (see DeleteGuard).
+	 * as while the template is in use (see TemplateDeleteGuard).
 	 *
 	 * @param Template $template The template.
 	 */
@@ -153,7 +153,7 @@ final class Repository {
 	 */
 	private function is_taken( string $name, string $block ): bool {
 		foreach ( $this->for_block( $block ) as $template ) {
-			if ( Text::is_same( $template->name, $name ) ) {
+			if ( TemplateText::is_same( $template->name, $name ) ) {
 				return true;
 			}
 		}
@@ -200,7 +200,7 @@ final class Repository {
 
 		$posts = get_posts(
 			array(
-				'post_type'   => PostType::NAME,
+				'post_type'   => TemplatePostType::NAME,
 				'post_status' => 'publish',
 				'numberposts' => -1,
 				'orderby'     => 'ID',
@@ -225,19 +225,19 @@ final class Repository {
 	 * @param \WP_Post $post Template post.
 	 */
 	private static function from_post( \WP_Post $post ): ?Template {
-		$key   = Key::parse( get_post_meta( $post->ID, PostType::META_KEY, true ) );
-		$block = get_post_meta( $post->ID, PostType::META_BLOCK, true );
-		if ( null === $key || ! is_string( $block ) || ! in_array( $block, PostType::BLOCKS, true ) ) {
+		$key   = TemplateKey::parse( get_post_meta( $post->ID, TemplatePostType::META_KEY, true ) );
+		$block = get_post_meta( $post->ID, TemplatePostType::META_BLOCK, true );
+		if ( null === $key || ! is_string( $block ) || ! in_array( $block, Template::BLOCKS, true ) ) {
 			return null;
 		}
 
-		$settings = get_post_meta( $post->ID, PostType::META_SETTINGS, true );
+		$settings = get_post_meta( $post->ID, TemplatePostType::META_SETTINGS, true );
 		return new Template(
 			$post->ID,
 			$key,
 			$block,
-			Text::decode( $post->post_title ),
-			Text::decode( $post->post_excerpt ),
+			TemplateText::decode( $post->post_title ),
+			TemplateText::decode( $post->post_excerpt ),
 			self::settings( $block, is_array( $settings ) ? $settings : array() )
 		);
 	}

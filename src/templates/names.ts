@@ -1,4 +1,4 @@
-/** Mirrors Text::is_same() in PHP. */
+/** Mirrors TemplateText::is_same() in PHP. */
 function isSame(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase()
 }

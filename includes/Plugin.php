@@ -12,11 +12,12 @@ use LumenPortfolio\Gallery\Renderer;
 use LumenPortfolio\Gallery\Settings;
 use LumenPortfolio\Rest\SettingsRoutes;
 use LumenPortfolio\Rest\TemplateRoutes;
-use LumenPortfolio\Templates\DeleteGuard;
-use LumenPortfolio\Templates\Defaults;
-use LumenPortfolio\Templates\PostType;
-use LumenPortfolio\Templates\Repository;
-use LumenPortfolio\Templates\Usage;
+use LumenPortfolio\Templates\DefaultTemplates;
+use LumenPortfolio\Templates\Template;
+use LumenPortfolio\Templates\TemplateDeleteGuard;
+use LumenPortfolio\Templates\TemplatePostType;
+use LumenPortfolio\Templates\TemplateRepository;
+use LumenPortfolio\Templates\TemplateUsage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,42 +31,42 @@ final class Plugin {
 	/**
 	 * Templates.
 	 *
-	 * @var Repository
+	 * @var TemplateRepository
 	 */
-	private readonly Repository $templates;
+	private readonly TemplateRepository $templates;
 
 	/**
 	 * Where templates are used.
 	 *
-	 * @var Usage
+	 * @var TemplateUsage
 	 */
-	private readonly Usage $usage;
+	private readonly TemplateUsage $usage;
 
 	/**
 	 * Default templates.
 	 *
-	 * @var Defaults
+	 * @var DefaultTemplates
 	 */
-	private readonly Defaults $defaults;
+	private readonly DefaultTemplates $defaults;
 
 	/**
 	 * Creates the services shared by the plugin's features.
 	 */
 	public function __construct() {
-		$this->templates = new Repository();
-		$this->usage     = new Usage();
-		$this->defaults  = new Defaults( $this->templates );
+		$this->templates = new TemplateRepository();
+		$this->usage     = new TemplateUsage();
+		$this->defaults  = new DefaultTemplates( $this->templates );
 	}
 
 	/**
 	 * Hooks the plugin's features into WordPress.
 	 */
 	public function register(): void {
-		add_action( 'init', array( PostType::class, 'register' ) );
+		add_action( 'init', array( TemplatePostType::class, 'register' ) );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_filter( 'wp_content_img_tag', array( Renderer::class, 'without_auto_sizes' ) );
-		( new DeleteGuard( $this->templates, $this->usage, $this->defaults ) )->register();
+		( new TemplateDeleteGuard( $this->templates, $this->usage, $this->defaults ) )->register();
 		( new Pages() )->register();
 	}
 
@@ -113,7 +114,7 @@ final class Plugin {
 			wp_json_encode( Settings::limits() ),
 			wp_json_encode(
 				array(
-					'canManage' => current_user_can( PostType::MANAGE ),
+					'canManage' => current_user_can( Template::MANAGE_CAPABILITY ),
 					'editUrl'   => Pages::edit_url( '%s' ),
 				)
 			)

@@ -2,12 +2,12 @@
 
 namespace LumenPortfolio\Specs;
 
-use LumenPortfolio\Templates\Text as Subject;
+use LumenPortfolio\Templates\TemplateText as Subject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-final class Text extends TestCase {
+final class TemplateText extends TestCase {
 
 	/**
 	 * @return list<array{string}>

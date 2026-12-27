@@ -18,6 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Template {
 
+	/** Block types that have templates. */
+	public const BLOCKS = array( 'gallery' );
+
+	/** The capability that manages templates and the default template. */
+	public const MANAGE_CAPABILITY = 'edit_theme_options';
+
 	/**
 	 * Creates a template from its stored values.
 	 *

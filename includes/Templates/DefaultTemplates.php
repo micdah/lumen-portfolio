@@ -15,16 +15,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * New blocks link to their type's default template (ADR 0002). A default
  * whose template is gone reads as none.
  */
-final class Defaults {
+final class DefaultTemplates {
 
 	public const OPTION = 'lumen_portfolio_default_templates';
 
 	/**
 	 * Uses the repository to check that a default still exists.
 	 *
-	 * @param Repository $templates Templates.
+	 * @param TemplateRepository $templates Templates.
 	 */
-	public function __construct( private readonly Repository $templates ) {}
+	public function __construct( private readonly TemplateRepository $templates ) {}
 
 	/**
 	 * The key of a block type's default template, or null for none.
@@ -32,7 +32,7 @@ final class Defaults {
 	 * @param string $block Block type.
 	 */
 	public function get( string $block ): ?string {
-		$key = Key::parse( $this->stored()[ $block ] ?? null );
+		$key = TemplateKey::parse( $this->stored()[ $block ] ?? null );
 		if ( null === $key ) {
 			return null;
 		}

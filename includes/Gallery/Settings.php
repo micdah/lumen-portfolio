@@ -7,7 +7,7 @@
 
 namespace LumenPortfolio\Gallery;
 
-use LumenPortfolio\Templates\Key;
+use LumenPortfolio\Templates\TemplateKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -93,7 +93,7 @@ final class Settings {
 	 * @param array<mixed> $attributes The block's stored attributes.
 	 */
 	public static function template_key( array $attributes ): ?string {
-		return Key::parse( $attributes['template'] ?? null );
+		return TemplateKey::parse( $attributes['template'] ?? null );
 	}
 
 	/**

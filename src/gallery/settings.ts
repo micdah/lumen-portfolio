@@ -34,7 +34,7 @@ export type ResolvedLayout = Record<SettingKey, number>
 const KEY_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-/** Mirrors Key::parse() in PHP. */
+/** Mirrors TemplateKey::parse() in PHP. */
 export function isTemplateKey(value: unknown): value is string {
   return typeof value === 'string' && KEY_PATTERN.test(value)
 }

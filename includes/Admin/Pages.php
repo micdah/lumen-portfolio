@@ -8,7 +8,7 @@
 namespace LumenPortfolio\Admin;
 
 use LumenPortfolio\Gallery\Settings;
-use LumenPortfolio\Templates\PostType;
+use LumenPortfolio\Templates\Template;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -63,7 +63,7 @@ final class Pages {
 		$templates = add_menu_page(
 			__( 'Gallery templates', 'lumen-portfolio' ),
 			__( 'Lumen Portfolio', 'lumen-portfolio' ),
-			PostType::MANAGE,
+			Template::MANAGE_CAPABILITY,
 			self::TEMPLATES,
 			array( $this, 'render' ),
 			'dashicons-format-gallery',
@@ -73,7 +73,7 @@ final class Pages {
 			self::TEMPLATES,
 			__( 'Gallery templates', 'lumen-portfolio' ),
 			__( 'Templates', 'lumen-portfolio' ),
-			PostType::MANAGE,
+			Template::MANAGE_CAPABILITY,
 			self::TEMPLATES,
 			array( $this, 'render' )
 		);
@@ -81,7 +81,7 @@ final class Pages {
 			self::TEMPLATES,
 			__( 'Lumen Portfolio settings', 'lumen-portfolio' ),
 			__( 'Settings', 'lumen-portfolio' ),
-			PostType::MANAGE,
+			Template::MANAGE_CAPABILITY,
 			self::SETTINGS,
 			array( $this, 'render' )
 		);
