@@ -14,6 +14,7 @@ interface Props {
   max: number
   unit?: string
   help?: string
+  disabled?: boolean
   onChange: (value: number | undefined) => void
 }
 
@@ -29,6 +30,7 @@ export function OverridableRangeControl({
   max,
   unit,
   help,
+  disabled = false,
   onChange,
 }: Props): ReactElement {
   const isOverridden = value !== undefined
@@ -58,7 +60,7 @@ export function OverridableRangeControl({
         <span className="lumen-portfolio-override__dot" />
         <span className="lumen-portfolio-override__label">{label}</span>
       </div>
-      {isOverridden && (
+      {isOverridden && !disabled && (
         <Button
           variant="link"
           size="small"
@@ -84,11 +86,11 @@ export function OverridableRangeControl({
           max={max}
           step={1}
           help={help}
+          disabled={disabled}
           onChange={(next?: number) => onChange(next)}
         />
-        {unit !== undefined && (
-          <span className="lumen-portfolio-override__unit">{unit}</span>
-        )}
+        {/* Always there, so the fields of all settings line up. */}
+        <span className="lumen-portfolio-override__unit">{unit}</span>
       </div>
     </div>
   )

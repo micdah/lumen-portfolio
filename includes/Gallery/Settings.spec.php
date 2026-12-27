@@ -69,4 +69,69 @@ final class Settings extends TestCase {
 
 		self::assertSame( array( 9, 3 ), $resolved['media'] );
 	}
+
+	#[Test]
+	public function a_template_supplies_the_settings_the_block_leaves_unset(): void {
+		$resolved = Subject::resolve(
+			array( 'gap' => 4 ),
+			array(
+				'columns' => 5,
+				'gap'     => 24,
+			)
+		);
+
+		self::assertSame( 5, $resolved['columns'] );
+		self::assertSame( 4, $resolved['gap'] );
+	}
+
+	#[Test]
+	public function a_setting_the_template_leaves_unset_uses_the_plugin_default(): void {
+		$resolved = Subject::resolve( array(), array( 'columns' => 2 ) );
+
+		self::assertSame( 2, $resolved['columns'] );
+		self::assertSame( 16, $resolved['gap'] );
+	}
+
+	#[Test]
+	public function invalid_template_values_are_ignored_and_out_of_range_ones_clamped(): void {
+		$resolved = Subject::resolve(
+			array(),
+			array(
+				'columns' => '5',
+				'gap'     => 900,
+			)
+		);
+
+		self::assertSame( 3, $resolved['columns'] );
+		self::assertSame( 64, $resolved['gap'] );
+	}
+
+	#[Test]
+	public function template_settings_keep_only_valid_known_settings(): void {
+		self::assertSame(
+			array(
+				'columns' => 1,
+				'gap'     => 0,
+			),
+			Subject::template_settings(
+				array(
+					'gap'     => -5,
+					'columns' => 0,
+					'media'   => array( 3 ),
+					'unknown' => 7,
+				)
+			)
+		);
+		self::assertSame( array(), Subject::template_settings( array( 'columns' => 2.5 ) ) );
+	}
+
+	#[Test]
+	public function only_a_valid_key_links_a_template(): void {
+		$key = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+		self::assertSame( $key, Subject::template_key( array( 'template' => $key ) ) );
+		self::assertNull( Subject::template_key( array( 'template' => '' ) ) );
+		self::assertNull( Subject::template_key( array( 'template' => 12 ) ) );
+		self::assertNull( Subject::template_key( array() ) );
+	}
 }

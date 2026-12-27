@@ -7,6 +7,8 @@
 
 namespace LumenPortfolio\Gallery;
 
+use LumenPortfolio\Templates\Repository;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -20,12 +22,25 @@ final class Renderer {
 	private const CLASS_NAME = 'wp-block-lumen-portfolio-gallery';
 
 	/**
+	 * Reads linked templates from the repository.
+	 *
+	 * @param Repository $templates Templates.
+	 */
+	public function __construct( private readonly Repository $templates ) {}
+
+	/**
 	 * The block's HTML, or an empty string when it has no images to show.
 	 *
 	 * @param array<mixed> $attributes The block's stored attributes.
 	 */
 	public function render( array $attributes ): string {
-		$settings = Settings::resolve( $attributes );
+		// A missing template falls back to the plugin defaults (ADR 0002).
+		$key      = Settings::template_key( $attributes );
+		$template = null === $key ? null : $this->templates->find( $key );
+		if ( 'gallery' !== $template?->block ) {
+			$template = null;
+		}
+		$settings = Settings::resolve( $attributes, $template?->settings );
 		if ( array() === $settings['media'] ) {
 			return '';
 		}

@@ -4,7 +4,7 @@
   "name": "lumen-portfolio/gallery",
   "title": "Lumen Gallery",
   "category": "media",
-  "description": "Photos from the media library, shown as a grid.",
+  "description": "Photos from the media library, styled by a template.",
   "keywords": ["gallery", "photos", "portfolio", "grid"],
   "textdomain": "lumen-portfolio",
   "attributes": {
@@ -17,6 +17,9 @@
     },
     "gap": {
       "type": "integer"
+    },
+    "template": {
+      "type": "string"
     }
   },
   "supports": {

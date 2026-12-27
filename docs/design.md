@@ -11,18 +11,24 @@ How Lumen Portfolio looks and behaves for site editors and visitors. The feature
 ## Admin
 
 - A **Lumen Portfolio** menu holds Templates and Settings.
-- **Templates** lists each block type's templates in its own tab. Each row shows a small preview, the name and description, where the template is used, and a badge on the default template.
-- **Deleting a template in use** is refused, with a dialog that lists every place it is used (ADR 0002).
-- **Editing a template** shows the form beside a live preview. The preview uses the newest images in the media library, or a chosen folder when FileBird is active. A notice says how many places the change affects.
+- **Templates** lists each block type's templates, with a tab per block type once there is more than one. Each row shows a small preview, the name and description, where the template is used, and a badge on the default template.
+- **Template names** are unique for each block type, whatever their case. A name already taken is refused on the name field, here and when saving a gallery as a new template, which suggests a free name.
+- **Where a template is used** opens from its count: a dialog lists every place, with its status, linking to where it is edited.
+- **Deleting a template in use** is refused, with the same list (ADR 0002). Deleting an unused template asks for confirmation; for the default template, it says new blocks will then use the plugin defaults.
+- **Editing a template** shows the form beside a live preview, or above it on narrow screens. The preview uses the newest images in the media library, or a chosen folder when FileBird is active. Without images, coloured tiles stand in for them, as in the list's small previews. A notice says how many places the change affects.
+- **Template settings** use the same dot and Reset as block overrides: a dot marks a setting the template sets, and Reset returns it to the plugin default.
 - **Settings** holds the default template for each block type, FileBird's status, and the image sizes with a count of images missing them. Missing sizes are created by a background job that can be paused.
 
 ## Block editor
 
 - **Live preview:** the block shows the real gallery, and it matches what visitors see.
-- **Template panel:** at the top of the inspector, with a template picker, a link to edit the template in the admin, saving the block's settings as a new template, and unlinking.
+- **Template panel:** at the top of the inspector, with a template picker and an info button that describes the template and how the block links to it, in a tooltip or when pressed. Below are a link to edit the template in the admin, saving the block's settings as a new template, which asks for a name, and unlinking. Only those who manage templates see the first two.
 - **Overrides:**
   - An overridden setting shows a blue dot before its label and a reset button. Settings that follow the template show no mark.
   - The template panel counts the overrides and can reset them all.
+  - Switching to another template, or to none, keeps the overrides that still differ from it. The look may change, so a notice offers to undo it.
+  - Unlinking needs no confirmation, since the gallery looks the same afterwards; a notice offers to undo it.
+  - With several galleries selected, a change applies to each from its own template, and undoing it restores each. Images are edited one gallery at a time.
 - **Source panel:** FileBird folders or media. Folders are chosen from a tree with checkboxes and an option to include subfolders, and they show as removable chips with their image counts. Without FileBird, only media is offered.
 - **Responsive values:** settings are set for desktop. Tablet and phone derive smaller values from them (fewer columns, lower rows, smaller gaps) until someone sets values for that device with the device switcher.
 - **Block toolbar:** shows the template in use, opens the folder picker, and offers Wide and Full width alignment, which give a gallery more room than the theme's content column.
@@ -58,5 +64,6 @@ How Lumen Portfolio looks and behaves for site editors and visitors. The feature
 | FileBird inactive | A warning naming the kept folders | Nothing |
 | Deleted image | A warning counting the images no longer in the media library, offering to remove them from the gallery | The gallery without them |
 | Missing template | A warning offering to choose a template or keep the block without one | The gallery with its own settings over the plugin defaults |
+| Templates not loaded | An error offering to try again. The template and layout settings wait until it succeeds | The gallery as usual |
 | Empty folder | A message to add images to the folder | Nothing |
 | No matching posts | A message that no posts match the filters | Nothing |
