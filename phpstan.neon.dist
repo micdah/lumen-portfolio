@@ -8,3 +8,12 @@ parameters:
 	paths:
 		- lumen-portfolio.php
 		- includes
+	ignoreErrors:
+		# While BlockType has a single case, comparing two block types is always
+		# true. PHPStan reports this entry as unmatched once there is a second.
+		-
+			message: '#between LumenPortfolio\\Templates\\BlockType and LumenPortfolio\\Templates\\BlockType(::Gallery)? will always evaluate to (true|false)\.$#'
+			paths:
+				- includes/Rest/SettingsRoutes.php
+				- includes/Templates/DefaultTemplates.php
+				- includes/Templates/TemplateRepository.php

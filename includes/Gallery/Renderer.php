@@ -7,6 +7,7 @@
 
 namespace LumenPortfolio\Gallery;
 
+use LumenPortfolio\Templates\BlockType;
 use LumenPortfolio\Templates\TemplateRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +38,7 @@ final class Renderer {
 		// A missing template falls back to the plugin defaults (ADR 0002).
 		$key      = Settings::template_key( $attributes );
 		$template = null === $key ? null : $this->templates->find( $key );
-		if ( 'gallery' !== $template?->block ) {
+		if ( BlockType::Gallery !== $template?->block ) {
 			$template = null;
 		}
 		$settings = Settings::resolve( $attributes, $template?->settings );

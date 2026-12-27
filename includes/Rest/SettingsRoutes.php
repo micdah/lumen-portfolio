@@ -7,6 +7,7 @@
 
 namespace LumenPortfolio\Rest;
 
+use LumenPortfolio\Templates\BlockType;
 use LumenPortfolio\Templates\DefaultTemplates;
 use LumenPortfolio\Templates\Template;
 use LumenPortfolio\Templates\TemplateKey;
@@ -84,13 +85,13 @@ final class SettingsRoutes {
 	public function update( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$submitted = $request['defaultTemplates'];
 		$changes   = array();
-		foreach ( Template::BLOCKS as $block ) {
-			if ( ! is_array( $submitted ) || ! array_key_exists( $block, $submitted ) ) {
+		foreach ( BlockType::cases() as $block ) {
+			if ( ! is_array( $submitted ) || ! array_key_exists( $block->value, $submitted ) ) {
 				continue;
 			}
-			$key = $submitted[ $block ];
+			$key = $submitted[ $block->value ];
 			if ( null === $key || '' === $key ) {
-				$changes[ $block ] = null;
+				$changes[] = array( $block, null );
 				continue;
 			}
 			$key      = TemplateKey::parse( $key );
@@ -102,10 +103,10 @@ final class SettingsRoutes {
 					array( 'status' => 400 )
 				);
 			}
-			$changes[ $block ] = $template->key;
+			$changes[] = array( $block, $template->key );
 		}
 
-		foreach ( $changes as $block => $key ) {
+		foreach ( $changes as list( $block, $key ) ) {
 			$this->defaults->set( $block, $key );
 		}
 		return new \WP_REST_Response( $this->settings() );
@@ -118,8 +119,8 @@ final class SettingsRoutes {
 	 */
 	private function settings(): array {
 		$defaults = array();
-		foreach ( Template::BLOCKS as $block ) {
-			$defaults[ $block ] = $this->defaults->get( $block );
+		foreach ( BlockType::cases() as $block ) {
+			$defaults[ $block->value ] = $this->defaults->get( $block );
 		}
 		return array( 'defaultTemplates' => $defaults );
 	}

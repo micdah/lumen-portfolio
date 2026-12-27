@@ -1,10 +1,13 @@
 import apiFetch from '@wordpress/api-fetch'
 import type { TemplateSettings } from '../gallery/settings.ts'
 
+/** A block type that has templates. Mirrors BlockType in PHP. */
+export type BlockType = 'gallery'
+
 /** A template as the plugin's REST routes return it (TemplateRoutes.php). */
 export interface TemplateRecord {
   key: string
-  block: string
+  block: BlockType
   name: string
   description: string
   settings: TemplateSettings

@@ -29,10 +29,10 @@ final class DefaultTemplates {
 	/**
 	 * The key of a block type's default template, or null for none.
 	 *
-	 * @param string $block Block type.
+	 * @param BlockType $block Block type.
 	 */
-	public function get( string $block ): ?string {
-		$key = TemplateKey::parse( $this->stored()[ $block ] ?? null );
+	public function get( BlockType $block ): ?string {
+		$key = TemplateKey::parse( $this->stored()[ $block->value ] ?? null );
 		if ( null === $key ) {
 			return null;
 		}
@@ -43,15 +43,15 @@ final class DefaultTemplates {
 	/**
 	 * Sets or clears a block type's default template.
 	 *
-	 * @param string      $block Block type.
+	 * @param BlockType   $block Block type.
 	 * @param string|null $key   Template key, or null for none.
 	 */
-	public function set( string $block, ?string $key ): void {
+	public function set( BlockType $block, ?string $key ): void {
 		$stored = $this->stored();
 		if ( null === $key ) {
-			unset( $stored[ $block ] );
+			unset( $stored[ $block->value ] );
 		} else {
-			$stored[ $block ] = $key;
+			$stored[ $block->value ] = $key;
 		}
 		if ( array() === $stored ) {
 			delete_option( self::OPTION );
@@ -66,8 +66,9 @@ final class DefaultTemplates {
 	 * @param string $key Template key.
 	 */
 	public function forget( string $key ): void {
-		foreach ( $this->stored() as $block => $default ) {
-			if ( $default === $key ) {
+		$stored = $this->stored();
+		foreach ( BlockType::cases() as $block ) {
+			if ( ( $stored[ $block->value ] ?? null ) === $key ) {
 				$this->set( $block, null );
 			}
 		}

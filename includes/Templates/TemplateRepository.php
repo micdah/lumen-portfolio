@@ -38,10 +38,10 @@ final class TemplateRepository {
 	/**
 	 * A block type's templates, by name.
 	 *
-	 * @param string $block Block type.
+	 * @param BlockType $block Block type.
 	 * @return list<Template>
 	 */
-	public function for_block( string $block ): array {
+	public function for_block( BlockType $block ): array {
 		$templates = array_values(
 			array_filter(
 				$this->all(),
@@ -59,12 +59,12 @@ final class TemplateRepository {
 	 * Creates a template with a new key. Its name must be free, so people can
 	 * tell templates apart.
 	 *
-	 * @param string       $block       Block type.
+	 * @param BlockType    $block       Block type.
 	 * @param string       $name        Name.
 	 * @param string       $description Description.
 	 * @param array<mixed> $settings    Settings to set; invalid ones are dropped.
 	 */
-	public function create( string $block, string $name, string $description, array $settings ): Template|\WP_Error {
+	public function create( BlockType $block, string $name, string $description, array $settings ): Template|\WP_Error {
 		if ( $this->is_taken( $name, $block ) ) {
 			return self::name_taken( $name );
 		}
@@ -78,7 +78,7 @@ final class TemplateRepository {
 				'post_excerpt' => wp_slash( TemplateText::encode( $description ) ),
 				'meta_input'   => array(
 					TemplatePostType::META_KEY      => wp_generate_uuid4(),
-					TemplatePostType::META_BLOCK    => $block,
+					TemplatePostType::META_BLOCK    => $block->value,
 					TemplatePostType::META_SETTINGS => self::settings( $block, $settings ),
 				),
 			),
@@ -148,10 +148,10 @@ final class TemplateRepository {
 	/**
 	 * Whether a template for this block type has this name.
 	 *
-	 * @param string $name  Name to look for.
-	 * @param string $block Block type.
+	 * @param string    $name  Name to look for.
+	 * @param BlockType $block Block type.
 	 */
-	private function is_taken( string $name, string $block ): bool {
+	private function is_taken( string $name, BlockType $block ): bool {
 		foreach ( $this->for_block( $block ) as $template ) {
 			if ( TemplateText::is_same( $template->name, $name ) ) {
 				return true;
@@ -227,7 +227,8 @@ final class TemplateRepository {
 	private static function from_post( \WP_Post $post ): ?Template {
 		$key   = TemplateKey::parse( get_post_meta( $post->ID, TemplatePostType::META_KEY, true ) );
 		$block = get_post_meta( $post->ID, TemplatePostType::META_BLOCK, true );
-		if ( null === $key || ! is_string( $block ) || ! in_array( $block, Template::BLOCKS, true ) ) {
+		$block = is_string( $block ) ? BlockType::tryFrom( $block ) : null;
+		if ( null === $key || null === $block ) {
 			return null;
 		}
 
@@ -245,11 +246,14 @@ final class TemplateRepository {
 	/**
 	 * The valid settings for a block type's template.
 	 *
-	 * @param string       $block    Block type.
+	 * @param BlockType    $block    Block type.
 	 * @param array<mixed> $settings Stored or submitted settings.
 	 * @return array{columns?: int, gap?: int}
 	 */
-	private static function settings( string $block, array $settings ): array {
-		return 'gallery' === $block ? Settings::template_settings( $settings ) : array();
+	private static function settings( BlockType $block, array $settings ): array {
+		// No default, so a new block type can't be forgotten here.
+		return match ( $block ) {
+			BlockType::Gallery => Settings::template_settings( $settings ),
+		};
 	}
 }

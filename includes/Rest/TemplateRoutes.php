@@ -7,6 +7,7 @@
 
 namespace LumenPortfolio\Rest;
 
+use LumenPortfolio\Templates\BlockType;
 use LumenPortfolio\Templates\DefaultTemplates;
 use LumenPortfolio\Templates\Template;
 use LumenPortfolio\Templates\TemplateRepository;
@@ -75,8 +76,8 @@ final class TemplateRoutes {
 					'args'                => array(
 						'block' => array(
 							'type'    => 'string',
-							'enum'    => Template::BLOCKS,
-							'default' => 'gallery',
+							'enum'    => BlockType::values(),
+							'default' => BlockType::Gallery->value,
 						),
 						'usage' => array(
 							'type'    => 'boolean',
@@ -91,8 +92,8 @@ final class TemplateRoutes {
 					'args'                => array(
 						'block' => array(
 							'type'    => 'string',
-							'enum'    => Template::BLOCKS,
-							'default' => 'gallery',
+							'enum'    => BlockType::values(),
+							'default' => BlockType::Gallery->value,
 						),
 					) + $fields,
 				),
@@ -154,7 +155,7 @@ final class TemplateRoutes {
 	 * @phpstan-param \WP_REST_Request<array<string, mixed>> $request
 	 */
 	public function list( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$templates = $this->templates->for_block( self::text( $request['block'] ) );
+		$templates = $this->templates->for_block( self::block( $request['block'] ) );
 		$counts    = null;
 		if ( true === $request['usage'] && $this->can_manage() ) {
 			$counts = $this->usage->counts( array_map( static fn( Template $template ): string => $template->key, $templates ) );
@@ -198,7 +199,7 @@ final class TemplateRoutes {
 		}
 
 		$template = $this->templates->create(
-			self::text( $request['block'] ),
+			self::block( $request['block'] ),
 			$name,
 			is_string( $request['description'] ) ? $request['description'] : '',
 			is_array( $request['settings'] ) ? $request['settings'] : array()
@@ -333,7 +334,7 @@ final class TemplateRoutes {
 	private function item( Template $template, ?int $usage ): array {
 		$item = array(
 			'key'         => $template->key,
-			'block'       => $template->block,
+			'block'       => $template->block->value,
 			'name'        => $template->name,
 			'description' => $template->description,
 			// An object even when empty, so clients can read it by setting name.
@@ -365,6 +366,16 @@ final class TemplateRoutes {
 			__( 'Where the template is used couldn’t be checked. Try again.', 'lumen-portfolio' ),
 			array( 'status' => 500 )
 		);
+	}
+
+	/**
+	 * The requested block type. The route's schema has validated it and
+	 * defaults to the gallery.
+	 *
+	 * @param mixed $value Parameter value.
+	 */
+	private static function block( mixed $value ): BlockType {
+		return BlockType::tryFrom( self::text( $value ) ) ?? BlockType::Gallery;
 	}
 
 	/**
