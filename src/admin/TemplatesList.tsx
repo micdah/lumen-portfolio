@@ -10,7 +10,7 @@ import {
   fetchTemplates,
   type Place,
   refusedPlaces,
-  saveSettings,
+  setDefaultTemplate,
   type TemplateRecord,
 } from '../templates/api.ts'
 import { type AdminContext, editUrl, newUrl } from './context.ts'
@@ -154,7 +154,7 @@ export function TemplatesList({
   async function makeDefault(template: TemplateRecord): Promise<void> {
     setMessage(null)
     try {
-      await saveSettings({ defaultTemplates: { gallery: template.key } })
+      await setDefaultTemplate(template.key)
       setTemplates(
         (current) =>
           current?.map((item) => ({

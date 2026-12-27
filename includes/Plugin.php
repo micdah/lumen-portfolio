@@ -10,7 +10,7 @@ namespace LumenPortfolio;
 use LumenPortfolio\Admin\Pages;
 use LumenPortfolio\Gallery\Renderer;
 use LumenPortfolio\Gallery\Settings;
-use LumenPortfolio\Rest\SettingsRoutes;
+use LumenPortfolio\Rest\DefaultTemplateRoutes;
 use LumenPortfolio\Rest\TemplateRoutes;
 use LumenPortfolio\Templates\DefaultTemplates;
 use LumenPortfolio\Templates\Template;
@@ -75,7 +75,7 @@ final class Plugin {
 	 */
 	public function register_routes(): void {
 		( new TemplateRoutes( $this->templates, $this->usage, $this->defaults ) )->register();
-		( new SettingsRoutes( $this->templates, $this->defaults ) )->register();
+		( new DefaultTemplateRoutes( $this->templates, $this->defaults ) )->register();
 	}
 
 	/**

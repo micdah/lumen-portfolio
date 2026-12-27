@@ -246,27 +246,27 @@ export async function setDefaultTemplate(
   page: Page,
   key: string | null,
 ): Promise<void> {
-  const response = await page.request.post(
-    '/wp-json/lumen-portfolio/v1/settings',
-    {
-      headers: { 'X-WP-Nonce': await restNonce(page) },
-      data: { defaultTemplates: { gallery: key } },
-    },
-  )
+  const route = '/wp-json/lumen-portfolio/v1/default-templates/gallery'
+  const headers = { 'X-WP-Nonce': await restNonce(page) }
+  const response =
+    key === null
+      ? await page.request.delete(route, { headers })
+      : await page.request.put(route, { headers, data: { template: key } })
   expect(response.ok()).toBe(true)
 }
 
 /** The Gallery block's default template key, or null. */
 export async function defaultTemplate(page: Page): Promise<string | null> {
   const response = await page.request.get(
-    '/wp-json/lumen-portfolio/v1/settings',
+    '/wp-json/lumen-portfolio/v1/templates',
     { headers: { 'X-WP-Nonce': await restNonce(page) } },
   )
   expect(response.ok()).toBe(true)
-  const settings = (await response.json()) as {
-    defaultTemplates: { gallery: string | null }
-  }
-  return settings.defaultTemplates.gallery
+  const templates = (await response.json()) as {
+    key: string
+    isDefault: boolean
+  }[]
+  return templates.find((template) => template.isDefault)?.key ?? null
 }
 
 /** Replaces a page's content. */

@@ -191,10 +191,11 @@ test('editors can read templates but not change them', async ({
     await request.get(`${routes}/templates/${template.key}/usage`, {
       headers,
     }),
-    await request.post(`${routes}/settings`, {
+    await request.put(`${routes}/default-templates/gallery`, {
       headers,
-      data: { defaultTemplates: { gallery: template.key } },
+      data: { template: template.key },
     }),
+    await request.delete(`${routes}/default-templates/gallery`, { headers }),
   ]) {
     expect(response.status()).toBe(403)
   }
@@ -449,4 +450,19 @@ test('only the address decides which template a request is about', async ({
   expect(((await deleted.json()) as { key: string }).key).toBe(named.key)
 
   expect((await readTemplate(page, kept.key))?.settings).toEqual({ columns: 2 })
+})
+
+test('only an existing template can be made the default', async ({ page }) => {
+  const nonce = await page.request.get(
+    '/wp-admin/admin-ajax.php?action=rest-nonce',
+  )
+  const headers = { 'X-WP-Nonce': (await nonce.text()).trim() }
+
+  for (const template of [randomUUID(), '', null]) {
+    const response = await page.request.put(
+      '/wp-json/lumen-portfolio/v1/default-templates/gallery',
+      { headers, data: { template } },
+    )
+    expect(response.status()).toBe(400)
+  }
 })

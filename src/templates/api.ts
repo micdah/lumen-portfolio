@@ -77,22 +77,14 @@ export async function fetchPlaces(key: string): Promise<Place[]> {
   return await apiFetch<Place[]>({ path: `${ROOT}/templates/${key}/usage` })
 }
 
-export interface PluginSettings {
-  defaultTemplates: { gallery: string | null }
-}
-
-export async function fetchSettings(): Promise<PluginSettings> {
-  return await apiFetch<PluginSettings>({ path: `${ROOT}/settings` })
-}
-
-export async function saveSettings(
-  settings: PluginSettings,
-): Promise<PluginSettings> {
-  return await apiFetch<PluginSettings>({
-    path: `${ROOT}/settings`,
-    method: 'POST',
-    data: settings,
-  })
+/** Sets the template new galleries link to; null for none. */
+export async function setDefaultTemplate(key: string | null): Promise<void> {
+  const path = `${ROOT}/default-templates/gallery`
+  await apiFetch(
+    key === null
+      ? { path, method: 'DELETE' }
+      : { path, method: 'PUT', data: { template: key } },
+  )
 }
 
 /** Whether a save was refused because another template has the name. */

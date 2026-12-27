@@ -17,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class DefaultTemplates {
 
-	public const OPTION = 'lumen_portfolio_default_templates';
-
 	/**
 	 * Uses the repository to check that a default still exists.
 	 *
@@ -32,7 +30,7 @@ final class DefaultTemplates {
 	 * @param BlockType $block Block type.
 	 */
 	public function get( BlockType $block ): ?string {
-		$key = TemplateKey::parse( $this->stored()[ $block->value ] ?? null );
+		$key = TemplateKey::parse( get_option( self::option( $block ) ) );
 		if ( null === $key ) {
 			return null;
 		}
@@ -41,23 +39,22 @@ final class DefaultTemplates {
 	}
 
 	/**
-	 * Sets or clears a block type's default template.
+	 * Sets a block type's default template.
 	 *
-	 * @param BlockType   $block Block type.
-	 * @param string|null $key   Template key, or null for none.
+	 * @param BlockType $block Block type.
+	 * @param string    $key   Template key.
 	 */
-	public function set( BlockType $block, ?string $key ): void {
-		$stored = $this->stored();
-		if ( null === $key ) {
-			unset( $stored[ $block->value ] );
-		} else {
-			$stored[ $block->value ] = $key;
-		}
-		if ( array() === $stored ) {
-			delete_option( self::OPTION );
-		} else {
-			update_option( self::OPTION, $stored );
-		}
+	public function set( BlockType $block, string $key ): void {
+		update_option( self::option( $block ), $key );
+	}
+
+	/**
+	 * Leaves a block type without a default template.
+	 *
+	 * @param BlockType $block Block type.
+	 */
+	public function clear( BlockType $block ): void {
+		delete_option( self::option( $block ) );
 	}
 
 	/**
@@ -66,30 +63,19 @@ final class DefaultTemplates {
 	 * @param string $key Template key.
 	 */
 	public function forget( string $key ): void {
-		$stored = $this->stored();
 		foreach ( BlockType::cases() as $block ) {
-			if ( ( $stored[ $block->value ] ?? null ) === $key ) {
-				$this->set( $block, null );
+			if ( get_option( self::option( $block ) ) === $key ) {
+				$this->clear( $block );
 			}
 		}
 	}
 
 	/**
-	 * The stored defaults, by block type.
+	 * The option that holds a block type's default template.
 	 *
-	 * @return array<string, mixed>
+	 * @param BlockType $block Block type.
 	 */
-	private function stored(): array {
-		$stored = get_option( self::OPTION, array() );
-		if ( ! is_array( $stored ) ) {
-			return array();
-		}
-		$valid = array();
-		foreach ( $stored as $block => $key ) {
-			if ( is_string( $block ) ) {
-				$valid[ $block ] = $key;
-			}
-		}
-		return $valid;
+	private static function option( BlockType $block ): string {
+		return 'lumen_portfolio_default_' . $block->value . '_template';
 	}
 }

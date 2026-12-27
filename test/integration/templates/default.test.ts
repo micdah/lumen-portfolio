@@ -78,6 +78,11 @@ test('without a default, a new gallery uses the plugin defaults', async ({
 test('deleting the default template clears the default', async ({ page }) => {
   const template = await createTemplate(page)
   await setDefaultTemplate(page, template.key)
+  const stored = page.locator(
+    '[name="lumen_portfolio_default_gallery_template"]',
+  )
+  await page.goto('/wp-admin/options.php')
+  await expect(stored).toHaveValue(template.key)
   await page.goto('/wp-admin/admin.php?page=lumen-portfolio')
 
   const row = page.getByRole('row', { name: new RegExp(template.name) })
@@ -102,9 +107,7 @@ test('deleting the default template clears the default', async ({ page }) => {
   // Cleared, not only hidden because its template is gone.
   await page.goto('/wp-admin/options.php')
   await expect(page.locator('#all-options, .form-table').first()).toBeVisible()
-  await expect(
-    page.locator('[name="lumen_portfolio_default_templates"]'),
-  ).toHaveCount(0)
+  await expect(stored).toHaveCount(0)
 })
 
 test('a default set in another tab is used by the next new gallery', async ({

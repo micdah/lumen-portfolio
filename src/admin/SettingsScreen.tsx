@@ -4,9 +4,8 @@ import { __, sprintf } from '@wordpress/i18n'
 import type { FormEvent, ReactElement } from 'react'
 import {
   errorMessage,
-  fetchSettings,
   fetchTemplates,
-  saveSettings,
+  setDefaultTemplate,
   type TemplateRecord,
 } from '../templates/api.ts'
 import { type AdminContext, newUrl } from './context.ts'
@@ -29,10 +28,10 @@ export function SettingsScreen({
   const [message, setMessage] = useState<Message | null>(null)
 
   useEffect((): void => {
-    Promise.all([fetchTemplates(), fetchSettings()]).then(
-      ([loaded, settings]): void => {
+    fetchTemplates().then(
+      (loaded: TemplateRecord[]): void => {
         setTemplates(loaded)
-        const current = settings.defaultTemplates.gallery ?? ''
+        const current = loaded.find((template) => template.isDefault)?.key ?? ''
         setSaved(current)
         setValue(current)
       },
@@ -45,12 +44,8 @@ export function SettingsScreen({
     setIsSaving(true)
     setMessage(null)
     try {
-      const settings = await saveSettings({
-        defaultTemplates: { gallery: value === '' ? null : value },
-      })
-      const current = settings.defaultTemplates.gallery ?? ''
-      setSaved(current)
-      setValue(current)
+      await setDefaultTemplate(value === '' ? null : value)
+      setSaved(value)
       setMessage({
         status: 'success',
         text: __('Settings saved.', 'lumen-portfolio'),
