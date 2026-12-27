@@ -313,7 +313,8 @@ final class TemplateRoutes {
 	 * @phpstan-param \WP_REST_Request<array<string, mixed>> $request
 	 */
 	private function find( \WP_REST_Request $request ): Template|\WP_Error {
-		$template = $this->templates->find( self::text( $request['key'] ) );
+		// From the path only: a parameter of the same name would replace it.
+		$template = $this->templates->find( self::text( $request->get_url_params()['key'] ?? null ) );
 		if ( null === $template ) {
 			return new \WP_Error(
 				'lumen_portfolio_template_not_found',

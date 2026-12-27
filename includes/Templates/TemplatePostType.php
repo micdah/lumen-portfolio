@@ -12,15 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Templates are private posts: the title is the name and the excerpt the
- * description. They have no screens or routes of their own; the plugin's
- * admin and REST routes manage them.
+ * Templates are private posts: the title is the name, the excerpt the
+ * description and the slug the key. WordPress indexes slugs, so finding one
+ * template stays fast however many there are. Templates have no screens or
+ * routes of their own; the plugin's admin and REST routes manage them.
  */
 final class TemplatePostType {
 
 	public const NAME = 'lumen_portfolio_tpl';
 
-	public const META_KEY      = '_lumen_portfolio_key';
 	public const META_BLOCK    = '_lumen_portfolio_block';
 	public const META_SETTINGS = '_lumen_portfolio_settings';
 

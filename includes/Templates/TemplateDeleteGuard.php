@@ -37,7 +37,6 @@ final class TemplateDeleteGuard {
 	public function register(): void {
 		add_filter( 'pre_delete_post', array( $this, 'refuse_if_used' ), 10, 2 );
 		add_filter( 'pre_trash_post', array( $this, 'refuse_if_used' ), 10, 2 );
-		// The key is post meta, which is already gone when `delete_post` fires.
 		add_action( 'before_delete_post', array( $this, 'forget' ), 10, 2 );
 		add_action( 'deleted_post', array( $this, 'flush' ), 10, 2 );
 	}
@@ -52,7 +51,7 @@ final class TemplateDeleteGuard {
 		if ( TemplatePostType::NAME !== $post->post_type ) {
 			return $check;
 		}
-		$key = TemplateKey::parse( get_post_meta( $post->ID, TemplatePostType::META_KEY, true ) );
+		$key = TemplateKey::from_slug( $post->post_name );
 		if ( null !== $key && $this->usage->is_used( $key ) ) {
 			return false;
 		}
@@ -69,7 +68,7 @@ final class TemplateDeleteGuard {
 		if ( TemplatePostType::NAME !== $post->post_type ) {
 			return;
 		}
-		$key = TemplateKey::parse( get_post_meta( $id, TemplatePostType::META_KEY, true ) );
+		$key = TemplateKey::from_slug( $post->post_name );
 		if ( null !== $key ) {
 			$this->defaults->forget( $key );
 		}

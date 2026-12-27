@@ -24,7 +24,7 @@ A portfolio has many gallery pages that should look alike. When every block hold
 - **Copying template settings into the block on insert.** Simple to render, but changes would no longer spread, which is the problem templates exist to solve.
 - **A source in the template.** Handy for one overview reused on several pages, but it makes the override model harder to follow for little gain.
 - **Unlinking to plugin defaults.** The gallery's look would change without warning.
-- **The template's post ID, or its slug, as the reference.** An ID changes when templates are imported, and imported content could link to an unrelated template that happens to share an ID or a slug.
+- **The template's post ID, or a slug made from its name, as the reference.** An ID changes when templates are imported, and imported content could link to an unrelated template that happens to share an ID or a slug.
 - **Editors managing templates.** Templates change the look of every gallery on the site, as theme settings do.
 - **A maintained index of references,** updated when content is saved. Lookups are cheaper, but the index misses content imported, written to the database directly, or saved while the plugin was inactive.
 - **Keeping overrides that equal the inherited value**, to pin a value against later template changes. More control, but a setting would show as overridden while it looks the same, which makes the indicator harder to trust.

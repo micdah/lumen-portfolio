@@ -423,3 +423,30 @@ test('a refused name is reported even if it was changed meanwhile', async ({
   ).toBeVisible()
   await expect(name).toHaveAttribute('aria-invalid', 'false')
 })
+
+test('only the address decides which template a request is about', async ({
+  page,
+}) => {
+  const kept = await createTemplate(page, { settings: { columns: 2 } })
+  const named = await createTemplate(page)
+  const nonce = await page.request.get(
+    '/wp-admin/admin-ajax.php?action=rest-nonce',
+  )
+  const headers = { 'X-WP-Nonce': (await nonce.text()).trim() }
+  const route = '/wp-json/lumen-portfolio/v1/templates'
+
+  for (const key of ['', kept.key]) {
+    const updated = await page.request.post(`${route}/${named.key}`, {
+      headers,
+      data: { key, settings: { columns: 7 } },
+    })
+    expect(((await updated.json()) as { key: string }).key).toBe(named.key)
+  }
+  const deleted = await page.request.delete(
+    `${route}/${named.key}?key=${kept.key}`,
+    { headers },
+  )
+  expect(((await deleted.json()) as { key: string }).key).toBe(named.key)
+
+  expect((await readTemplate(page, kept.key))?.settings).toEqual({ columns: 2 })
+})

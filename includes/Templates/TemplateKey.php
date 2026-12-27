@@ -29,6 +29,17 @@ final class TemplateKey {
 	}
 
 	/**
+	 * The key in a template post's slug, or null when it holds none, such as
+	 * for a copy that an import gave a slug of its own.
+	 *
+	 * @param string $slug Post slug.
+	 */
+	public static function from_slug( string $slug ): ?string {
+		// WordPress adds a suffix to the slug of a post in the trash.
+		return self::parse( preg_replace( '/__trashed$/', '', $slug ) );
+	}
+
+	/**
 	 * The keys from `$known` that appear in some content, each once.
 	 * Any appearance counts, so references are counted conservatively.
 	 *

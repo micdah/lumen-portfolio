@@ -201,10 +201,14 @@ export async function updateTemplate(
   page: Page,
   key: string,
   settings: { columns?: number; gap?: number },
+  name?: string,
 ): Promise<void> {
   const response = await page.request.post(
     `/wp-json/lumen-portfolio/v1/templates/${key}`,
-    { headers: { 'X-WP-Nonce': await restNonce(page) }, data: { settings } },
+    {
+      headers: { 'X-WP-Nonce': await restNonce(page) },
+      data: { settings, ...(name === undefined ? {} : { name }) },
+    },
   )
   expect(response.ok()).toBe(true)
 }

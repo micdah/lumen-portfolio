@@ -31,8 +31,14 @@ test('a gallery renders with its template and follows changes to it', async ({
     /--lumen-portfolio-columns:4;--lumen-portfolio-gap:4px/,
   )
 
-  // The page isn't saved again; the template change shows on its own.
-  await updateTemplate(page, template.key, { columns: 2 })
+  // The page isn't saved again; the template change shows on its own, and a
+  // new name doesn't break the link.
+  await updateTemplate(
+    page,
+    template.key,
+    { columns: 2 },
+    `${template.name} renamed`,
+  )
   await visitor.reload()
   await expect(gallery).toHaveAttribute(
     'style',

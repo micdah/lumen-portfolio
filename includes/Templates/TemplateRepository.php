@@ -14,17 +14,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Templates by key. A site has few templates, so all of them load once per
- * request, and a page with many galleries reads each template once.
+ * Templates by key. A page loads only the templates its galleries use, each
+ * once, however many the site has. Only lists load every template.
  */
 final class TemplateRepository {
 
 	/**
-	 * Templates by key, once loaded.
+	 * Every template by key, once a list has loaded them.
 	 *
 	 * @var array<string, Template>|null
 	 */
 	private ?array $templates = null;
+
+	/**
+	 * Templates looked up one at a time, by key; null for a missing one.
+	 *
+	 * @var array<string, Template|null>
+	 */
+	private array $found = array();
 
 	/**
 	 * The template with this key, or null when there is none.
@@ -32,7 +39,25 @@ final class TemplateRepository {
 	 * @param string $key Template key.
 	 */
 	public function find( string $key ): ?Template {
-		return $this->all()[ $key ] ?? null;
+		// WordPress ignores an empty slug and would return any template.
+		if ( null === TemplateKey::parse( $key ) ) {
+			return null;
+		}
+		if ( null !== $this->templates ) {
+			return $this->templates[ $key ] ?? null;
+		}
+		if ( ! array_key_exists( $key, $this->found ) ) {
+			$posts               = get_posts(
+				array(
+					'post_type'   => TemplatePostType::NAME,
+					'post_status' => 'publish',
+					'name'        => $key,
+					'numberposts' => 1,
+				)
+			);
+			$this->found[ $key ] = array() === $posts ? null : self::from_post( $posts[0] );
+		}
+		return $this->found[ $key ];
 	}
 
 	/**
@@ -69,22 +94,22 @@ final class TemplateRepository {
 			return self::name_taken( $name );
 		}
 
-		$id              = wp_insert_post(
+		$id = wp_insert_post(
 			array(
 				'post_type'    => TemplatePostType::NAME,
 				'post_status'  => 'publish',
+				'post_name'    => wp_generate_uuid4(),
 				// WordPress unslashes post fields, so a backslash in a name would be lost.
 				'post_title'   => wp_slash( TemplateText::encode( $name ) ),
 				'post_excerpt' => wp_slash( TemplateText::encode( $description ) ),
 				'meta_input'   => array(
-					TemplatePostType::META_KEY      => wp_generate_uuid4(),
 					TemplatePostType::META_BLOCK    => $block->value,
 					TemplatePostType::META_SETTINGS => self::settings( $block, $settings ),
 				),
 			),
 			true
 		);
-		$this->templates = null;
+		$this->flush();
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
@@ -122,7 +147,7 @@ final class TemplateRepository {
 		if ( null !== $settings ) {
 			update_post_meta( $template->id, TemplatePostType::META_SETTINGS, self::settings( $template->block, $settings ) );
 		}
-		$this->templates = null;
+		$this->flush();
 		return $this->by_id( $template->id );
 	}
 
@@ -133,16 +158,17 @@ final class TemplateRepository {
 	 * @param Template $template The template.
 	 */
 	public function delete( Template $template ): bool {
-		$deleted         = wp_delete_post( $template->id, true );
-		$this->templates = null;
+		$deleted = wp_delete_post( $template->id, true );
+		$this->flush();
 		return $deleted instanceof \WP_Post;
 	}
 
 	/**
-	 * Forgets the loaded templates, after a change made elsewhere.
+	 * Forgets the loaded templates, after a change.
 	 */
 	public function flush(): void {
 		$this->templates = null;
+		$this->found     = array();
 	}
 
 	/**
@@ -180,12 +206,9 @@ final class TemplateRepository {
 	 * @param int $id Post id.
 	 */
 	private function by_id( int $id ): Template|\WP_Error {
-		foreach ( $this->all() as $template ) {
-			if ( $template->id === $id ) {
-				return $template;
-			}
-		}
-		return new \WP_Error( 'lumen_portfolio_template_not_saved', __( 'The template couldn’t be saved.', 'lumen-portfolio' ) );
+		$post     = get_post( $id );
+		$template = $post instanceof \WP_Post ? self::from_post( $post ) : null;
+		return $template ?? new \WP_Error( 'lumen_portfolio_template_not_saved', __( 'The template couldn’t be saved.', 'lumen-portfolio' ) );
 	}
 
 	/**
@@ -203,16 +226,13 @@ final class TemplateRepository {
 				'post_type'   => TemplatePostType::NAME,
 				'post_status' => 'publish',
 				'numberposts' => -1,
-				'orderby'     => 'ID',
-				'order'       => 'ASC',
 			)
 		);
 
 		$this->templates = array();
 		foreach ( $posts as $post ) {
 			$template = self::from_post( $post );
-			// The first template keeps a key that an import duplicated.
-			if ( null !== $template && ! isset( $this->templates[ $template->key ] ) ) {
+			if ( null !== $template ) {
 				$this->templates[ $template->key ] = $template;
 			}
 		}
@@ -225,7 +245,7 @@ final class TemplateRepository {
 	 * @param \WP_Post $post Template post.
 	 */
 	private static function from_post( \WP_Post $post ): ?Template {
-		$key   = TemplateKey::parse( get_post_meta( $post->ID, TemplatePostType::META_KEY, true ) );
+		$key   = TemplateKey::from_slug( $post->post_name );
 		$block = get_post_meta( $post->ID, TemplatePostType::META_BLOCK, true );
 		$block = is_string( $block ) ? BlockType::tryFrom( $block ) : null;
 		if ( null === $key || null === $block ) {

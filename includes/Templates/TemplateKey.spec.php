@@ -48,4 +48,12 @@ final class TemplateKey extends TestCase {
 		self::assertSame( array( self::FIRST ), Subject::find_in( $content, array( self::FIRST => 0 ) ) );
 		self::assertSame( array(), Subject::find_in( 'no keys here', array( self::FIRST => 0 ) ) );
 	}
+
+	#[Test]
+	public function reads_the_key_from_a_slug_also_in_the_trash(): void {
+		self::assertSame( self::FIRST, Subject::from_slug( self::FIRST ) );
+		self::assertSame( self::FIRST, Subject::from_slug( self::FIRST . '__trashed' ) );
+		self::assertNull( Subject::from_slug( self::FIRST . '-2' ) );
+		self::assertNull( Subject::from_slug( '' ) );
+	}
 }
