@@ -86,7 +86,7 @@ final class DefaultTemplateRoutes {
 			);
 		}
 
-		$this->defaults->set( $block, $template->key );
+		$this->defaults->set( $template );
 		return new \WP_REST_Response( array( 'template' => $template->key ) );
 	}
 

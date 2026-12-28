@@ -55,7 +55,7 @@ final class Plugin {
 	public function __construct() {
 		$this->templates = new TemplateRepository();
 		$this->usage     = new TemplateUsage();
-		$this->defaults  = new DefaultTemplates( $this->templates );
+		$this->defaults  = new DefaultTemplates();
 	}
 
 	/**

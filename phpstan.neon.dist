@@ -14,5 +14,4 @@ parameters:
 		-
 			message: '#between LumenPortfolio\\Templates\\BlockType and LumenPortfolio\\Templates\\BlockType will always evaluate to (true|false)\.$#'
 			paths:
-				- includes/Templates/DefaultTemplates.php
 				- includes/Templates/TemplateRepository.php

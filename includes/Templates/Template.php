@@ -12,7 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A named set of settings for one block type (ADR 0002).
+ * A named set of settings for one block type (ADR 0002). Its key and block type
+ * are set when it is created and never change.
  *
  * @phpstan-import-type TemplateSettings from \LumenPortfolio\Gallery\Settings
  */

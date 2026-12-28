@@ -12,17 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * New blocks link to their type's default template (ADR 0002). A default
- * whose template is gone reads as none.
+ * New blocks link to their type's default template (ADR 0002).
  */
 final class DefaultTemplates {
-
-	/**
-	 * Uses the repository to check that a default still exists.
-	 *
-	 * @param TemplateRepository $templates Templates.
-	 */
-	public function __construct( private readonly TemplateRepository $templates ) {}
 
 	/**
 	 * The key of a block type's default template, or null for none.
@@ -30,22 +22,16 @@ final class DefaultTemplates {
 	 * @param BlockType $block Block type.
 	 */
 	public function get( BlockType $block ): ?string {
-		$key = TemplateKey::parse( get_option( self::option( $block ) ) );
-		if ( null === $key ) {
-			return null;
-		}
-		$template = $this->templates->find( $key );
-		return null !== $template && $template->block === $block ? $key : null;
+		return TemplateKey::parse( get_option( self::option( $block ) ) );
 	}
 
 	/**
-	 * Sets a block type's default template.
+	 * Makes a template the default for its own block type, which never changes.
 	 *
-	 * @param BlockType $block Block type.
-	 * @param string    $key   Template key.
+	 * @param Template $template The template.
 	 */
-	public function set( BlockType $block, string $key ): void {
-		update_option( self::option( $block ), $key );
+	public function set( Template $template ): void {
+		update_option( self::option( $template->block ), $template->key );
 	}
 
 	/**
@@ -64,7 +50,7 @@ final class DefaultTemplates {
 	 */
 	public function forget( string $key ): void {
 		foreach ( BlockType::cases() as $block ) {
-			if ( get_option( self::option( $block ) ) === $key ) {
+			if ( $this->get( $block ) === $key ) {
 				$this->clear( $block );
 			}
 		}
