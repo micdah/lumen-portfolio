@@ -11,7 +11,7 @@ Visitors should load only what they see, and scripts only on pages with a block 
 **Rendering**
 
 - **Blocks are rendered on the server.** Saved content holds only the block's attributes. Markup can change freely. A change to the attributes still needs a deprecation (ADR 0001).
-- **Attributes have no defaults in the block definition.** A stored attribute is an override, and a missing one inherits (ADR 0002). The server owns the settings: their defaults, ranges and resolution rules. Invalid or out-of-range stored values are corrected when resolved, never an error. The editor receives the defaults and ranges from the server and applies the same rules, so its preview resolves like the site.
+- **Attributes have no defaults in the block definition.** A stored attribute is an override, and a missing one inherits (ADR 0002). The server owns the settings: their defaults, ranges and resolution rules. Invalid or out-of-range stored values are corrected or ignored, never an error. The editor receives the defaults and ranges from the server and applies the same rules, so its preview resolves like the site.
 - **The editor preview is rendered in the browser** from the same markup structure and the same stylesheet as the server, so changes show immediately. An integration test checks that the editor and the site lay out alike.
 - **Images come from the media library's own sizes** with `srcset`, are lazy-loaded natively, and are sized for how they are cropped in their tile.
 

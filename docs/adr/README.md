@@ -45,3 +45,4 @@ A code or doc change that contradicts an ADR either changes course or comes with
 | 0005 | [Testing strategy](0005-testing-strategy.md)                                        |
 | 0006 | [CI, releases and dependency updates](0006-ci-releases-and-dependencies.md)         |
 | 0007 | [Rendering and front-end scripts](0007-rendering-and-front-end-scripts.md)          |
+| 0008 | [Typed data in PHP](0008-typed-data-in-php.md)                                      |
