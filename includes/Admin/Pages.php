@@ -26,11 +26,11 @@ final class Pages {
 	private const HANDLE = 'lumen-portfolio-admin';
 
 	/**
-	 * The screens' hook suffixes, by screen name.
+	 * The screens, by hook suffix.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, Screen>
 	 */
-	private array $hooks = array();
+	private array $screens = array();
 
 	/**
 	 * Hooks the screens into the admin.
@@ -86,9 +86,9 @@ final class Pages {
 			array( $this, 'render' )
 		);
 
-		$this->hooks['templates'] = $templates;
+		$this->screens[ $templates ] = Screen::Templates;
 		if ( is_string( $settings ) ) {
-			$this->hooks['settings'] = $settings;
+			$this->screens[ $settings ] = Screen::Settings;
 		}
 	}
 
@@ -105,8 +105,8 @@ final class Pages {
 	 * @param string $hook The current screen's hook suffix.
 	 */
 	public function enqueue( string $hook ): void {
-		$screen = array_search( $hook, $this->hooks, true );
-		if ( false === $screen ) {
+		$screen = $this->screens[ $hook ] ?? null;
+		if ( null === $screen ) {
 			return;
 		}
 
@@ -114,20 +114,15 @@ final class Pages {
 		if ( ! is_readable( $build . '/index.asset.php' ) ) {
 			return;
 		}
-		$asset = require $build . '/index.asset.php';
-		if ( ! is_array( $asset ) ) {
+		$values = require $build . '/index.asset.php';
+		if ( ! is_array( $values ) ) {
 			return;
 		}
-		$dependencies = array();
-		foreach ( is_array( $asset['dependencies'] ?? null ) ? $asset['dependencies'] : array() as $dependency ) {
-			if ( is_string( $dependency ) && '' !== $dependency ) {
-				$dependencies[] = $dependency;
-			}
-		}
-		$version = is_string( $asset['version'] ?? null ) ? $asset['version'] : false;
+		$asset   = ScriptAsset::from_array( $values );
+		$version = $asset->version ?? false;
 		$url     = plugins_url( 'build/admin/', dirname( __DIR__, 2 ) . '/lumen-portfolio.php' );
 
-		wp_enqueue_script( self::HANDLE, $url . 'index.js', $dependencies, $version, true );
+		wp_enqueue_script( self::HANDLE, $url . 'index.js', $asset->dependencies, $version, true );
 		wp_set_script_translations( self::HANDLE, 'lumen-portfolio' );
 		wp_add_inline_script(
 			self::HANDLE,
@@ -135,7 +130,7 @@ final class Pages {
 				'window.lumenPortfolio = Object.assign( window.lumenPortfolio || {}, { admin: %s, gallery: %s } );',
 				wp_json_encode(
 					array(
-						'screen'       => $screen,
+						'screen'       => $screen->value,
 						'templatesUrl' => self::templates_url(),
 						'settingsUrl'  => admin_url( 'admin.php?page=' . self::SETTINGS ),
 						'uploadUrl'    => admin_url( 'media-new.php' ),

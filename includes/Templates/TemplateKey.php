@@ -40,25 +40,16 @@ final class TemplateKey {
 	}
 
 	/**
-	 * The keys from `$known` that appear in some content, each once.
-	 * Any appearance counts, so references are counted conservatively.
+	 * Every key that appears in some content, each once. Any UUID counts,
+	 * also one that no template has.
 	 *
-	 * @param string               $content Saved post content.
-	 * @param array<string, mixed> $known   Keys to look for, as array keys.
+	 * @param string $content Saved post content.
 	 * @return list<string>
 	 */
-	public static function find_in( string $content, array $known ): array {
+	public static function find_in( string $content ): array {
 		if ( ! preg_match_all( '/' . self::PATTERN . '/i', $content, $matches ) ) {
 			return array();
 		}
-
-		$found = array();
-		foreach ( $matches[0] as $match ) {
-			$key = strtolower( $match );
-			if ( array_key_exists( $key, $known ) && ! in_array( $key, $found, true ) ) {
-				$found[] = $key;
-			}
-		}
-		return $found;
+		return array_values( array_unique( array_map( 'strtolower', $matches[0] ) ) );
 	}
 }

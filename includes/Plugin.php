@@ -8,8 +8,9 @@
 namespace LumenPortfolio;
 
 use LumenPortfolio\Admin\Pages;
-use LumenPortfolio\Gallery\Renderer;
+use LumenPortfolio\Gallery\GalleryBlock;
 use LumenPortfolio\Gallery\GallerySettings;
+use LumenPortfolio\Gallery\Renderer;
 use LumenPortfolio\Rest\DefaultTemplateRoutes;
 use LumenPortfolio\Rest\TemplateRoutes;
 use LumenPortfolio\Templates\DefaultTemplates;
@@ -86,7 +87,7 @@ final class Plugin {
 		$gallery  = register_block_type(
 			dirname( __DIR__ ) . '/build/gallery',
 			array(
-				'render_callback' => static fn( array $attributes ): string => $renderer->render( $attributes ),
+				'render_callback' => static fn( array $attributes ): string => $renderer->render( GalleryBlock::from_attributes( $attributes ) ),
 			)
 		);
 		if ( false === $gallery ) {

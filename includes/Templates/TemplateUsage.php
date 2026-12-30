@@ -56,16 +56,20 @@ final class TemplateUsage {
 			),
 			ARRAY_A
 		);
-		if ( '' !== $wpdb->last_error ) {
+		if ( ! is_array( $rows ) || '' !== $wpdb->last_error ) {
 			return null;
 		}
 
 		$places = array();
-		foreach ( self::valid_rows( $rows, array( 'ID', 'post_title', 'post_status', 'post_type' ) ) as $row ) {
-			$places[] = new TemplatePlace( (int) $row['ID'], $row['post_title'], $row['post_status'], $row['post_type'] );
+		foreach ( $rows as $row ) {
+			$place = TemplatePlace::from_row( $row );
+			if ( null === $place ) {
+				return null;
+			}
+			$places[] = $place;
 		}
 		foreach ( self::widgets() as $number => $content ) {
-			if ( in_array( $key, TemplateKey::find_in( $content, array( $key => true ) ), true ) ) {
+			if ( in_array( $key, TemplateKey::find_in( $content ), true ) ) {
 				$places[] = new TemplatePlace( $number, self::widget_title( $number ), 'publish', TemplatePlace::WIDGET );
 			}
 		}
@@ -94,46 +98,84 @@ final class TemplateUsage {
 		if ( array() === $keys ) {
 			return $counts;
 		}
+
+		$after = 0;
+		do {
+			$posts = self::posts( $after );
+			if ( null === $posts ) {
+				return null;
+			}
+			$is_full = count( $posts ) === self::BATCH;
+			foreach ( $posts as $id => $content ) {
+				$after  = $id;
+				$counts = self::count_uses( $counts, $content );
+			}
+		} while ( $is_full );
+
+		foreach ( self::widgets() as $content ) {
+			$counts = self::count_uses( $counts, $content );
+		}
+		return $counts;
+	}
+
+	/**
+	 * The counts with one more place, for each counted template it uses.
+	 *
+	 * @param array<string, int> $counts  Number of places, by template key.
+	 * @param string             $content The place's saved content.
+	 * @return array<string, int>
+	 */
+	private static function count_uses( array $counts, string $content ): array {
+		foreach ( TemplateKey::find_in( $content ) as $key ) {
+			if ( array_key_exists( $key, $counts ) ) {
+				++$counts[ $key ];
+			}
+		}
+		return $counts;
+	}
+
+	/**
+	 * The content of the next batch of posts that hold a gallery, by post id
+	 * in ascending order, or null when the search failed.
+	 *
+	 * @param int $after The post id to continue after.
+	 * @return array<int, string>|null
+	 */
+	private static function posts( int $after ): ?array {
 		$wpdb = self::database();
 		if ( null === $wpdb ) {
 			return null;
 		}
 
-		$after = 0;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See places().
-			$result = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT ID, post_content FROM %i
-					WHERE ID > %d AND post_type NOT IN ( 'revision', %s )
-					AND post_content LIKE %s
-					ORDER BY ID ASC LIMIT %d",
-					$wpdb->posts,
-					$after,
-					TemplatePostType::NAME,
-					'%' . $wpdb->esc_like( self::BLOCK_MARKER ) . '%',
-					self::BATCH
-				),
-				ARRAY_A
-			);
-			if ( '' !== $wpdb->last_error ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See places().
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_content FROM %i
+				WHERE ID > %d AND post_type NOT IN ( 'revision', %s )
+				AND post_content LIKE %s
+				ORDER BY ID ASC LIMIT %d",
+				$wpdb->posts,
+				$after,
+				TemplatePostType::NAME,
+				'%' . $wpdb->esc_like( self::BLOCK_MARKER ) . '%',
+				self::BATCH
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $rows ) || '' !== $wpdb->last_error ) {
+			return null;
+		}
+
+		$posts = array();
+		foreach ( $rows as $row ) {
+			$id      = $row['ID'] ?? null;
+			$content = $row['post_content'] ?? null;
+			if ( ! is_numeric( $id ) || ! is_string( $content ) ) {
 				return null;
 			}
-			$is_full = is_array( $result ) && count( $result ) === self::BATCH;
-			foreach ( self::valid_rows( $result, array( 'ID', 'post_content' ) ) as $row ) {
-				$after = max( $after, (int) $row['ID'] );
-				foreach ( TemplateKey::find_in( $row['post_content'], $counts ) as $key ) {
-					++$counts[ $key ];
-				}
-			}
-		} while ( $is_full );
-
-		foreach ( self::widgets() as $content ) {
-			foreach ( TemplateKey::find_in( $content, $counts ) as $key ) {
-				++$counts[ $key ];
-			}
+			$posts[ (int) $id ] = $content;
 		}
-		return $counts;
+		return $posts;
 	}
 
 	/**
@@ -181,31 +223,5 @@ final class TemplateUsage {
 	private static function database(): ?\wpdb {
 		global $wpdb;
 		return $wpdb instanceof \wpdb ? $wpdb : null;
-	}
-
-	/**
-	 * The query's rows that hold every column asked for, as strings.
-	 *
-	 * @param mixed    $result  A get_results() result.
-	 * @param string[] $columns Column names.
-	 * @return list<array<string, string>>
-	 */
-	private static function valid_rows( mixed $result, array $columns ): array {
-		$rows = array();
-		foreach ( is_array( $result ) ? $result : array() as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-			$valid = array();
-			foreach ( $columns as $column ) {
-				$value = $row[ $column ] ?? null;
-				if ( ! is_string( $value ) && ! is_int( $value ) ) {
-					continue 2;
-				}
-				$valid[ $column ] = (string) $value;
-			}
-			$rows[] = $valid;
-		}
-		return $rows;
 	}
 }

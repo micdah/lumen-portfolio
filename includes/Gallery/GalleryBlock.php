@@ -22,14 +22,16 @@ final class GalleryBlock {
 	/**
 	 * Takes the valid attributes.
 	 *
-	 * @param array           $media        Attachment ids, in their manual order.
-	 * @param string|null     $template_key Key of the linked template, or null.
-	 * @param GallerySettings $overrides    The settings the block overrides.
+	 * @param array             $media        Attachment ids, in their manual order.
+	 * @param string|null       $template_key Key of the linked template, or null.
+	 * @param GalleryAlign|null $align        Alignment, or null for the content's width.
+	 * @param GallerySettings   $overrides    The settings the block overrides.
 	 * @phpstan-param list<int> $media
 	 */
 	private function __construct(
 		public readonly array $media,
 		public readonly ?string $template_key,
+		public readonly ?GalleryAlign $align,
 		public readonly GallerySettings $overrides,
 	) {}
 
@@ -39,9 +41,11 @@ final class GalleryBlock {
 	 * @param array<mixed> $attributes Stored attributes.
 	 */
 	public static function from_attributes( array $attributes ): self {
+		$align = $attributes['align'] ?? null;
 		return new self(
 			self::media( $attributes['media'] ?? null ),
 			TemplateKey::parse( $attributes['template'] ?? null ),
+			is_string( $align ) ? GalleryAlign::tryFrom( $align ) : null,
 			GallerySettings::from_array( $attributes )
 		);
 	}
