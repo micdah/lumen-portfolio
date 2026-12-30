@@ -466,3 +466,37 @@ test('only an existing template can be made the default', async ({ page }) => {
     expect(response.status()).toBe(400)
   }
 })
+
+test('settings a template can’t have are refused, not dropped', async ({
+  page,
+}) => {
+  const template = await createTemplate(page, { settings: { columns: 4 } })
+  const nonce = await page.request.get(
+    '/wp-admin/admin-ajax.php?action=rest-nonce',
+  )
+  const headers = { 'X-WP-Nonce': (await nonce.text()).trim() }
+  const route = '/wp-json/lumen-portfolio/v1/templates'
+
+  for (const settings of [
+    { columns: 'five' },
+    { columns: 2.5 },
+    { columns: 9 },
+    { gap: -1 },
+    { colums: 5 },
+    'columns',
+  ]) {
+    const created = await page.request.post(route, {
+      headers,
+      data: { name: `Lumen template ${randomUUID()}`, settings },
+    })
+    expect(created.status()).toBe(400)
+    const updated = await page.request.post(`${route}/${template.key}`, {
+      headers,
+      data: { settings },
+    })
+    expect(updated.status()).toBe(400)
+  }
+  expect((await readTemplate(page, template.key))?.settings).toEqual({
+    columns: 4,
+  })
+})

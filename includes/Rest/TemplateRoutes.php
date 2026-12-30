@@ -7,9 +7,11 @@
 
 namespace LumenPortfolio\Rest;
 
+use LumenPortfolio\Gallery\GallerySettings;
 use LumenPortfolio\Templates\BlockType;
 use LumenPortfolio\Templates\DefaultTemplates;
 use LumenPortfolio\Templates\Template;
+use LumenPortfolio\Templates\TemplatePlace;
 use LumenPortfolio\Templates\TemplateRepository;
 use LumenPortfolio\Templates\TemplateText;
 use LumenPortfolio\Templates\TemplateUsage;
@@ -22,8 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Lists, creates, edits and deletes templates, and lists where one is used.
  * Anyone who can edit posts can read templates, to pick one in the editor;
  * only template managers can change them.
- *
- * @phpstan-import-type Place from TemplateUsage
  */
 final class TemplateRoutes {
 
@@ -62,7 +62,7 @@ final class TemplateRoutes {
 				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => static fn( mixed $text ): ?string => is_string( $text ) ? TemplateText::lines( $text ) : null,
 			),
-			'settings'    => array( 'type' => 'object' ),
+			'settings'    => GallerySettings::schema(),
 		);
 
 		register_rest_route(
@@ -409,29 +409,28 @@ final class TemplateRoutes {
 	/**
 	 * A place as the routes return it, with labels and a link to edit it.
 	 *
-	 * @param array $place A place that uses a template.
-	 * @phpstan-param Place $place
+	 * @param TemplatePlace $place A place that uses a template.
 	 * @return array<string, mixed>
 	 */
-	private static function place( array $place ): array {
+	private static function place( TemplatePlace $place ): array {
 		// WordPress refuses these screens for some themes and post types.
-		if ( TemplateUsage::WIDGET === $place['type'] ) {
+		if ( TemplatePlace::WIDGET === $place->type ) {
 			$edit = current_theme_supports( 'widgets' ) ? admin_url( 'widgets.php' ) : null;
-		} elseif ( 'trash' === $place['status'] ) {
-			$edit = in_array( $place['type'], get_post_types( array( 'show_ui' => true ) ), true )
-				? admin_url( 'edit.php?post_status=trash&post_type=' . rawurlencode( $place['type'] ) )
+		} elseif ( 'trash' === $place->status ) {
+			$edit = in_array( $place->type, get_post_types( array( 'show_ui' => true ) ), true )
+				? admin_url( 'edit.php?post_status=trash&post_type=' . rawurlencode( $place->type ) )
 				: null;
 		} else {
-			$edit = get_edit_post_link( $place['id'], 'raw' );
+			$edit = get_edit_post_link( $place->id, 'raw' );
 		}
 
 		return array(
-			'id'          => $place['id'],
-			'title'       => '' !== trim( $place['title'] ) ? TemplateText::decode( $place['title'] ) : __( '(no title)', 'lumen-portfolio' ),
-			'status'      => $place['status'],
-			'statusLabel' => self::status_label( $place['status'] ),
-			'type'        => $place['type'],
-			'typeLabel'   => self::type_label( $place['type'] ),
+			'id'          => $place->id,
+			'title'       => '' !== trim( $place->title ) ? TemplateText::decode( $place->title ) : __( '(no title)', 'lumen-portfolio' ),
+			'status'      => $place->status,
+			'statusLabel' => self::status_label( $place->status ),
+			'type'        => $place->type,
+			'typeLabel'   => self::type_label( $place->type ),
 			'editUrl'     => is_string( $edit ) ? $edit : '',
 		);
 	}
@@ -475,7 +474,7 @@ final class TemplateRoutes {
 				return __( 'Site template', 'lumen-portfolio' );
 			case 'wp_template_part':
 				return __( 'Template part', 'lumen-portfolio' );
-			case TemplateUsage::WIDGET:
+			case TemplatePlace::WIDGET:
 				return __( 'Widget', 'lumen-portfolio' );
 		}
 		$object = get_post_type_object( $type );

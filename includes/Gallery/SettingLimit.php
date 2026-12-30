@@ -46,4 +46,17 @@ final class SettingLimit {
 	public function clamp( int $value ): int {
 		return max( $this->min, min( $this->max, $value ) );
 	}
+
+	/**
+	 * What a REST route accepts as a value.
+	 *
+	 * @return array{type: string, minimum: int, maximum: int}
+	 */
+	public function schema(): array {
+		return array(
+			'type'    => 'integer',
+			'minimum' => $this->min,
+			'maximum' => $this->max,
+		);
+	}
 }

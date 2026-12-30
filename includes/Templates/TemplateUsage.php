@@ -20,8 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * References are counted conservatively: every post type and status,
  * including drafts, trash, patterns and site-editor templates, and block
  * widgets. Revisions aren't places a template is used.
- *
- * @phpstan-type Place array{id: int, title: string, status: string, type: string}
  */
 final class TemplateUsage {
 
@@ -31,15 +29,12 @@ final class TemplateUsage {
 	/** Posts read per query while counting, so memory stays flat. */
 	private const BATCH = 200;
 
-	/** The type given to block widgets, which aren't posts. */
-	public const WIDGET = 'widget';
-
 	/**
 	 * The places that use a template, by title, or null when the search
 	 * failed and nothing is known.
 	 *
 	 * @param string $key Template key.
-	 * @return list<Place>|null
+	 * @return list<TemplatePlace>|null
 	 */
 	public function places( string $key ): ?array {
 		$wpdb = self::database();
@@ -67,21 +62,11 @@ final class TemplateUsage {
 
 		$places = array();
 		foreach ( self::valid_rows( $rows, array( 'ID', 'post_title', 'post_status', 'post_type' ) ) as $row ) {
-			$places[] = array(
-				'id'     => (int) $row['ID'],
-				'title'  => $row['post_title'],
-				'status' => $row['post_status'],
-				'type'   => $row['post_type'],
-			);
+			$places[] = new TemplatePlace( (int) $row['ID'], $row['post_title'], $row['post_status'], $row['post_type'] );
 		}
 		foreach ( self::widgets() as $number => $content ) {
 			if ( in_array( $key, TemplateKey::find_in( $content, array( $key => true ) ), true ) ) {
-				$places[] = array(
-					'id'     => $number,
-					'title'  => self::widget_title( $number ),
-					'status' => 'publish',
-					'type'   => self::WIDGET,
-				);
+				$places[] = new TemplatePlace( $number, self::widget_title( $number ), 'publish', TemplatePlace::WIDGET );
 			}
 		}
 		return $places;

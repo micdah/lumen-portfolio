@@ -73,6 +73,23 @@ final class GallerySettings {
 	}
 
 	/**
+	 * What a REST route accepts as settings. It refuses anything else, unlike
+	 * from_array(), as saved content must always load.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function schema(): array {
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'columns' => self::columns_limit()->schema(),
+				'gap'     => self::gap_limit()->schema(),
+			),
+			'additionalProperties' => false,
+		);
+	}
+
+	/**
 	 * Default and range of the number of columns.
 	 */
 	public static function columns_limit(): SettingLimit {
