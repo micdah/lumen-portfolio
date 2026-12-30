@@ -7,6 +7,8 @@
 
 namespace LumenPortfolio\Templates;
 
+use LumenPortfolio\Gallery\GallerySettings;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -26,5 +28,17 @@ enum BlockType: string {
 	 */
 	public static function values(): array {
 		return array_column( self::cases(), 'value' );
+	}
+
+	/**
+	 * A template's settings from their stored or submitted values.
+	 *
+	 * @param array<mixed> $values Values by setting name.
+	 */
+	public function settings( array $values ): GallerySettings {
+		// No default, so a new block type can't be forgotten here.
+		return match ( $this ) {
+			self::Gallery => GallerySettings::from_array( $values ),
+		};
 	}
 }

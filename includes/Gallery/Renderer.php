@@ -36,17 +36,17 @@ final class Renderer {
 	 */
 	public function render( array $attributes ): string {
 		// A missing template falls back to the plugin defaults (ADR 0002).
-		$key      = Settings::template_key( $attributes );
-		$template = null === $key ? null : $this->templates->find( $key );
+		$block    = GalleryBlock::from_attributes( $attributes );
+		$template = null === $block->template_key ? null : $this->templates->find( $block->template_key );
 		if ( BlockType::Gallery !== $template?->block ) {
 			$template = null;
 		}
-		$settings = Settings::resolve( $attributes, $template?->settings );
-		if ( array() === $settings['media'] ) {
+		if ( array() === $block->media ) {
 			return '';
 		}
+		$layout = GalleryLayout::resolve( $block->overrides, $template?->settings );
 
-		_prime_post_caches( $settings['media'] );
+		_prime_post_caches( $block->media );
 
 		// WordPress would prepend `auto` to the lazy images' sizes (see
 		// without_auto_sizes()).
@@ -55,8 +55,8 @@ final class Renderer {
 
 		$items  = '';
 		$max_px = $this->max_width( $attributes['align'] ?? null );
-		foreach ( $settings['media'] as $id ) {
-			$items .= $this->item( $id, $settings['columns'], $max_px );
+		foreach ( $block->media as $id ) {
+			$items .= $this->item( $id, $layout->columns, $max_px );
 		}
 		remove_filter( 'wp_img_tag_add_auto_sizes', $disable_auto_sizes );
 
@@ -68,8 +68,8 @@ final class Renderer {
 			array(
 				'style' => sprintf(
 					'--lumen-portfolio-columns:%d;--lumen-portfolio-gap:%dpx;',
-					$settings['columns'],
-					$settings['gap']
+					$layout->columns,
+					$layout->gap
 				),
 			)
 		);

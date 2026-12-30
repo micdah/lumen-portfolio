@@ -7,7 +7,7 @@
 
 namespace LumenPortfolio\Templates;
 
-use LumenPortfolio\Gallery\Settings;
+use LumenPortfolio\Gallery\GallerySettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -84,12 +84,12 @@ final class TemplateRepository {
 	 * Creates a template with a new key. Its name must be free, so people can
 	 * tell templates apart.
 	 *
-	 * @param BlockType    $block       Block type.
-	 * @param string       $name        Name.
-	 * @param string       $description Description.
-	 * @param array<mixed> $settings    Settings to set; invalid ones are dropped.
+	 * @param BlockType       $block       Block type.
+	 * @param string          $name        Name.
+	 * @param string          $description Description.
+	 * @param GallerySettings $settings    Settings to set.
 	 */
-	public function create( BlockType $block, string $name, string $description, array $settings ): Template|\WP_Error {
+	public function create( BlockType $block, string $name, string $description, GallerySettings $settings ): Template|\WP_Error {
 		if ( $this->is_taken( $name, $block ) ) {
 			return self::name_taken( $name );
 		}
@@ -104,7 +104,7 @@ final class TemplateRepository {
 				'post_excerpt' => wp_slash( TemplateText::encode( $description ) ),
 				'meta_input'   => array(
 					TemplatePostType::META_BLOCK    => $block->value,
-					TemplatePostType::META_SETTINGS => self::settings( $block, $settings ),
+					TemplatePostType::META_SETTINGS => $settings->to_array(),
 				),
 			),
 			true
@@ -120,12 +120,12 @@ final class TemplateRepository {
 	 * Updates a template. A null field is left as it is; settings are
 	 * replaced as a whole, so a setting missing from them becomes unset.
 	 *
-	 * @param Template          $template    The template.
-	 * @param string|null       $name        New name.
-	 * @param string|null       $description New description.
-	 * @param array<mixed>|null $settings    New settings.
+	 * @param Template             $template    The template.
+	 * @param string|null          $name        New name.
+	 * @param string|null          $description New description.
+	 * @param GallerySettings|null $settings    New settings.
 	 */
-	public function update( Template $template, ?string $name, ?string $description, ?array $settings ): Template|\WP_Error {
+	public function update( Template $template, ?string $name, ?string $description, ?GallerySettings $settings ): Template|\WP_Error {
 		// An import can bring in a second template with the same name, which
 		// must stay editable without renaming it.
 		$is_renamed = null !== $name && ! TemplateText::is_same( $name, $template->name );
@@ -145,7 +145,7 @@ final class TemplateRepository {
 			return $result;
 		}
 		if ( null !== $settings ) {
-			update_post_meta( $template->id, TemplatePostType::META_SETTINGS, self::settings( $template->block, $settings ) );
+			update_post_meta( $template->id, TemplatePostType::META_SETTINGS, $settings->to_array() );
 		}
 		$this->flush();
 		return $this->by_id( $template->id );
@@ -259,21 +259,7 @@ final class TemplateRepository {
 			$block,
 			TemplateText::decode( $post->post_title ),
 			TemplateText::decode( $post->post_excerpt ),
-			self::settings( $block, is_array( $settings ) ? $settings : array() )
+			$block->settings( is_array( $settings ) ? $settings : array() )
 		);
-	}
-
-	/**
-	 * The valid settings for a block type's template.
-	 *
-	 * @param BlockType    $block    Block type.
-	 * @param array<mixed> $settings Stored or submitted settings.
-	 * @return array{columns?: int, gap?: int}
-	 */
-	private static function settings( BlockType $block, array $settings ): array {
-		// No default, so a new block type can't be forgotten here.
-		return match ( $block ) {
-			BlockType::Gallery => Settings::template_settings( $settings ),
-		};
 	}
 }

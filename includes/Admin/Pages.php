@@ -7,7 +7,7 @@
 
 namespace LumenPortfolio\Admin;
 
-use LumenPortfolio\Gallery\Settings;
+use LumenPortfolio\Gallery\GallerySettings;
 use LumenPortfolio\Templates\Template;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -141,7 +141,7 @@ final class Pages {
 						'uploadUrl'    => admin_url( 'media-new.php' ),
 					)
 				),
-				wp_json_encode( Settings::limits() )
+				wp_json_encode( GallerySettings::limits() )
 			),
 			'before'
 		);

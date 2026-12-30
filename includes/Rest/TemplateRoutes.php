@@ -198,11 +198,12 @@ final class TemplateRoutes {
 			return $name;
 		}
 
+		$block    = self::block( $request['block'] );
 		$template = $this->templates->create(
-			self::block( $request['block'] ),
+			$block,
 			$name,
 			is_string( $request['description'] ) ? $request['description'] : '',
-			is_array( $request['settings'] ) ? $request['settings'] : array()
+			$block->settings( is_array( $request['settings'] ) ? $request['settings'] : array() )
 		);
 		if ( $template instanceof \WP_Error ) {
 			return $template;
@@ -236,7 +237,7 @@ final class TemplateRoutes {
 			$template,
 			$name,
 			is_string( $request['description'] ) ? $request['description'] : null,
-			is_array( $request['settings'] ) ? $request['settings'] : null
+			is_array( $request['settings'] ) ? $template->block->settings( $request['settings'] ) : null
 		);
 		if ( $updated instanceof \WP_Error ) {
 			return $updated;
@@ -339,7 +340,7 @@ final class TemplateRoutes {
 			'name'        => $template->name,
 			'description' => $template->description,
 			// An object even when empty, so clients can read it by setting name.
-			'settings'    => (object) $template->settings,
+			'settings'    => (object) $template->settings->to_array(),
 			'isDefault'   => $this->defaults->get( $template->block ) === $template->key,
 		);
 		if ( null !== $usage ) {

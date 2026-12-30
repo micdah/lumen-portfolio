@@ -64,7 +64,7 @@ function isInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value)
 }
 
-/** Mirrors Settings::template_settings() in PHP. */
+/** Mirrors GallerySettings::from_array() in PHP. */
 export function templateSettings(
   value: unknown,
   limits: GalleryLimits,
@@ -92,7 +92,7 @@ export function inherited(
   return template?.[key] ?? limits[key].default
 }
 
-/** Mirrors Settings::resolve() in PHP. */
+/** Mirrors GalleryLayout::resolve() in PHP. */
 export function resolveLayout(
   attributes: GalleryAttributes,
   limits: GalleryLimits,

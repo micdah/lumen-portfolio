@@ -7,6 +7,8 @@
 
 namespace LumenPortfolio\Templates;
 
+use LumenPortfolio\Gallery\GallerySettings;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -14,8 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A named set of settings for one block type (ADR 0002). Its key and block type
  * are set when it is created and never change.
- *
- * @phpstan-import-type TemplateSettings from \LumenPortfolio\Gallery\Settings
  */
 final class Template {
 
@@ -25,13 +25,12 @@ final class Template {
 	/**
 	 * Creates a template from its stored values.
 	 *
-	 * @param int       $id          Post id; internal, blocks never store it.
-	 * @param string    $key         Stable key that blocks link to.
-	 * @param BlockType $block       Block type.
-	 * @param string    $name        Name shown when choosing a template.
-	 * @param string    $description Optional description.
-	 * @param array     $settings    The settings the template sets; unset ones are missing.
-	 * @phpstan-param TemplateSettings $settings
+	 * @param int             $id          Post id; internal, blocks never store it.
+	 * @param string          $key         Stable key that blocks link to.
+	 * @param BlockType       $block       Block type.
+	 * @param string          $name        Name shown when choosing a template.
+	 * @param string          $description Optional description.
+	 * @param GallerySettings $settings    The settings the template sets.
 	 */
 	public function __construct(
 		public readonly int $id,
@@ -39,6 +38,6 @@ final class Template {
 		public readonly BlockType $block,
 		public readonly string $name,
 		public readonly string $description,
-		public readonly array $settings,
+		public readonly GallerySettings $settings,
 	) {}
 }

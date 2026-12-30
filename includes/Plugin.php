@@ -9,7 +9,7 @@ namespace LumenPortfolio;
 
 use LumenPortfolio\Admin\Pages;
 use LumenPortfolio\Gallery\Renderer;
-use LumenPortfolio\Gallery\Settings;
+use LumenPortfolio\Gallery\GallerySettings;
 use LumenPortfolio\Rest\DefaultTemplateRoutes;
 use LumenPortfolio\Rest\TemplateRoutes;
 use LumenPortfolio\Templates\DefaultTemplates;
@@ -111,7 +111,7 @@ final class Plugin {
 	public function editor_data(): string {
 		return sprintf(
 			'window.lumenPortfolio = Object.assign( window.lumenPortfolio || {}, { gallery: %s, templates: %s } );',
-			wp_json_encode( Settings::limits() ),
+			wp_json_encode( GallerySettings::limits() ),
 			wp_json_encode(
 				array(
 					'canManage' => current_user_can( Template::MANAGE_CAPABILITY ),
