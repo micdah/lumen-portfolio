@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // Set by test/stack/stack.sh, which starts the site and restores its snapshot.
 const baseURL: string = process.env.WP_BASE_URL ?? 'http://localhost:8891'
 export const adminState = '.cache/playwright/admin.json'
+const siteWide = '**/templates/default.test.ts'
 
 export default defineConfig({
   testDir: 'test/integration',
@@ -30,7 +31,19 @@ export default defineConfig({
     {
       name: 'chromium',
       testMatch: '**/*.test.ts',
+      testIgnore: siteWide,
       dependencies: ['login'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: adminState,
+      },
+    },
+    {
+      // Changes settings every test sees, so it runs after the others, and
+      // only once they pass.
+      name: 'site-wide',
+      testMatch: siteWide,
+      dependencies: ['chromium'],
       use: {
         ...devices['Desktop Chrome'],
         storageState: adminState,

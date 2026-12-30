@@ -1,5 +1,14 @@
-import type { ReactElement } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
 import { type MediaRecord, previewUrl } from './media.ts'
+import type { ResolvedLayout } from './settings.ts'
+
+/** The wrapper's custom properties, as Renderer.php sets them. */
+export function layoutStyle(layout: ResolvedLayout): CSSProperties {
+  return {
+    '--lumen-portfolio-columns': layout.columns,
+    '--lumen-portfolio-gap': `${layout.gap}px`,
+  } as CSSProperties
+}
 
 interface Props {
   /** Records to show, or null while they load. */

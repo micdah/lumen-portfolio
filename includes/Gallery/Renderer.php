@@ -7,6 +7,9 @@
 
 namespace LumenPortfolio\Gallery;
 
+use LumenPortfolio\Templates\BlockType;
+use LumenPortfolio\Templates\TemplateRepository;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -20,17 +23,29 @@ final class Renderer {
 	private const CLASS_NAME = 'wp-block-lumen-portfolio-gallery';
 
 	/**
+	 * Reads linked templates from the repository.
+	 *
+	 * @param TemplateRepository $templates Templates.
+	 */
+	public function __construct( private readonly TemplateRepository $templates ) {}
+
+	/**
 	 * The block's HTML, or an empty string when it has no images to show.
 	 *
-	 * @param array<mixed> $attributes The block's stored attributes.
+	 * @param GalleryBlock $block The block.
 	 */
-	public function render( array $attributes ): string {
-		$settings = Settings::resolve( $attributes );
-		if ( array() === $settings['media'] ) {
+	public function render( GalleryBlock $block ): string {
+		// A missing template falls back to the plugin defaults (ADR 0002).
+		$template = null === $block->template_key ? null : $this->templates->find( $block->template_key );
+		if ( BlockType::Gallery !== $template?->block ) {
+			$template = null;
+		}
+		if ( array() === $block->media ) {
 			return '';
 		}
+		$layout = GalleryLayout::resolve( $block->overrides, $template?->settings );
 
-		_prime_post_caches( $settings['media'] );
+		_prime_post_caches( $block->media );
 
 		// WordPress would prepend `auto` to the lazy images' sizes (see
 		// without_auto_sizes()).
@@ -38,9 +53,9 @@ final class Renderer {
 		add_filter( 'wp_img_tag_add_auto_sizes', $disable_auto_sizes );
 
 		$items  = '';
-		$max_px = $this->max_width( $attributes['align'] ?? null );
-		foreach ( $settings['media'] as $id ) {
-			$items .= $this->item( $id, $settings['columns'], $max_px );
+		$max_px = $this->max_width( $block->align );
+		foreach ( $block->media as $id ) {
+			$items .= $this->item( $id, $layout->columns, $max_px );
 		}
 		remove_filter( 'wp_img_tag_add_auto_sizes', $disable_auto_sizes );
 
@@ -52,8 +67,8 @@ final class Renderer {
 			array(
 				'style' => sprintf(
 					'--lumen-portfolio-columns:%d;--lumen-portfolio-gap:%dpx;',
-					$settings['columns'],
-					$settings['gap']
+					$layout->columns,
+					$layout->gap
 				),
 			)
 		);
@@ -91,13 +106,13 @@ final class Renderer {
 	 * The widest the gallery gets at its alignment, in pixels, or null when
 	 * it spans the screen or the theme doesn't state the width in pixels.
 	 *
-	 * @param mixed $align The block's alignment attribute.
+	 * @param GalleryAlign|null $align The block's alignment.
 	 */
-	private function max_width( mixed $align ): ?int {
-		if ( 'full' === $align ) {
+	private function max_width( ?GalleryAlign $align ): ?int {
+		if ( GalleryAlign::Full === $align ) {
 			return null;
 		}
-		if ( 'wide' === $align ) {
+		if ( GalleryAlign::Wide === $align ) {
 			return self::pixels( wp_get_global_settings( array( 'layout', 'wideSize' ) ) );
 		}
 
@@ -141,6 +156,7 @@ final class Renderer {
 		if ( false === $url || false === $full ) {
 			return '';
 		}
+		list( , $width, $height ) = $full;
 
 		$image = wp_get_attachment_image(
 			$id,
@@ -150,7 +166,7 @@ final class Renderer {
 				'class'    => self::CLASS_NAME . '__image',
 				'loading'  => 'lazy',
 				'decoding' => 'async',
-				'sizes'    => Sizes::for_tile( $columns, $full[1], $full[2], $max_px ),
+				'sizes'    => Sizes::for_tile( $columns, $width, $height, $max_px ),
 			)
 		);
 		if ( '' === $image ) {

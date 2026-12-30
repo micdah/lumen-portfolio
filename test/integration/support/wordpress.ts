@@ -11,6 +11,7 @@ export interface Attachment {
 export interface CreatedPage {
   id: number
   link: string
+  title: string
 }
 
 export interface ImageOptions {
@@ -118,13 +119,14 @@ export async function createPage(
   status: 'publish' | 'draft' | 'private' = 'publish',
   type: 'pages' | 'posts' = 'pages',
 ): Promise<CreatedPage> {
+  const title = `Lumen test ${randomUUID()}`
   const response = await page.request.post(`/wp-json/wp/v2/${type}`, {
     headers: { 'X-WP-Nonce': await restNonce(page) },
-    data: { title: `Lumen test ${randomUUID()}`, content, status },
+    data: { title, content, status },
   })
   expect(response.ok()).toBe(true)
   const created = (await response.json()) as { id: number; link: string }
-  return { id: created.id, link: created.link }
+  return { id: created.id, link: created.link, title }
 }
 
 /** Creates a user with the given role. */
@@ -160,4 +162,149 @@ export async function logIn(page: Page, user: User): Promise<void> {
     },
   })
   expect(response.ok()).toBe(true)
+}
+
+export interface CreatedTemplate {
+  key: string
+  name: string
+}
+
+export interface TemplateOptions {
+  name?: string
+  description?: string
+  settings?: { columns?: number; gap?: number }
+}
+
+/** Creates a Gallery template with a unique name. */
+export async function createTemplate(
+  page: Page,
+  options: TemplateOptions = {},
+): Promise<CreatedTemplate> {
+  const response = await page.request.post(
+    '/wp-json/lumen-portfolio/v1/templates',
+    {
+      headers: { 'X-WP-Nonce': await restNonce(page) },
+      data: {
+        block: 'gallery',
+        name: options.name ?? `Lumen template ${randomUUID()}`,
+        description: options.description ?? '',
+        settings: options.settings ?? {},
+      },
+    },
+  )
+  expect(response.ok()).toBe(true)
+  const created = (await response.json()) as { key: string; name: string }
+  return { key: created.key, name: created.name }
+}
+
+export async function updateTemplate(
+  page: Page,
+  key: string,
+  settings: { columns?: number; gap?: number },
+  name?: string,
+): Promise<void> {
+  const response = await page.request.post(
+    `/wp-json/lumen-portfolio/v1/templates/${key}`,
+    {
+      headers: { 'X-WP-Nonce': await restNonce(page) },
+      data: { settings, ...(name === undefined ? {} : { name }) },
+    },
+  )
+  expect(response.ok()).toBe(true)
+}
+
+/** Deletes a template that nothing uses. */
+export async function deleteTemplate(page: Page, key: string): Promise<void> {
+  const response = await page.request.delete(
+    `/wp-json/lumen-portfolio/v1/templates/${key}`,
+    { headers: { 'X-WP-Nonce': await restNonce(page) } },
+  )
+  expect(response.ok()).toBe(true)
+}
+
+/** A template as the REST route returns it, or null when it is gone. */
+export async function readTemplate(
+  page: Page,
+  key: string,
+): Promise<{ name: string; settings: Record<string, number> } | null> {
+  const response = await page.request.get(
+    `/wp-json/lumen-portfolio/v1/templates/${key}`,
+    { headers: { 'X-WP-Nonce': await restNonce(page) } },
+  )
+  if (response.status() === 404) {
+    return null
+  }
+  expect(response.ok()).toBe(true)
+  return (await response.json()) as {
+    name: string
+    settings: Record<string, number>
+  }
+}
+
+/** Sets the Gallery block's default template; null for none. */
+export async function setDefaultTemplate(
+  page: Page,
+  key: string | null,
+): Promise<void> {
+  const route = '/wp-json/lumen-portfolio/v1/default-templates/gallery'
+  const headers = { 'X-WP-Nonce': await restNonce(page) }
+  const response =
+    key === null
+      ? await page.request.delete(route, { headers })
+      : await page.request.put(route, { headers, data: { template: key } })
+  expect(response.ok()).toBe(true)
+}
+
+/** The Gallery block's default template key, or null. */
+export async function defaultTemplate(page: Page): Promise<string | null> {
+  const response = await page.request.get(
+    '/wp-json/lumen-portfolio/v1/templates',
+    { headers: { 'X-WP-Nonce': await restNonce(page) } },
+  )
+  expect(response.ok()).toBe(true)
+  const templates = (await response.json()) as {
+    key: string
+    isDefault: boolean
+  }[]
+  return templates.find((template) => template.isDefault)?.key ?? null
+}
+
+/** Replaces a page's content. */
+export async function updatePage(
+  page: Page,
+  id: number,
+  content: string,
+): Promise<void> {
+  const response = await page.request.post(`/wp-json/wp/v2/pages/${id}`, {
+    headers: { 'X-WP-Nonce': await restNonce(page) },
+    data: { content },
+  })
+  expect(response.ok()).toBe(true)
+}
+
+/** Moves a page or post to the trash. */
+export async function trashPost(
+  page: Page,
+  id: number,
+  type: 'pages' | 'posts' = 'pages',
+): Promise<void> {
+  const response = await page.request.delete(`/wp-json/wp/v2/${type}/${id}`, {
+    headers: { 'X-WP-Nonce': await restNonce(page) },
+  })
+  expect(response.ok()).toBe(true)
+}
+
+/** Creates a synced pattern with the given block markup. */
+export async function createPattern(
+  page: Page,
+  content: string,
+): Promise<CreatedPage> {
+  const title = `Lumen pattern ${randomUUID()}`
+  const response = await page.request.post('/wp-json/wp/v2/blocks', {
+    headers: { 'X-WP-Nonce': await restNonce(page) },
+    data: { title, content, status: 'publish' },
+  })
+  expect(response.ok()).toBe(true)
+  const created = (await response.json()) as { id: number; link: string }
+  return { id: created.id, link: created.link, title }
 }
